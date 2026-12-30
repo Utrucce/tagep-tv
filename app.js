@@ -631,48 +631,56 @@ const EMERGENCY_KIT_CATEGORIES = [
   {
     id: 'su-gida',
     title: '1. Su ve Beslenme (Yaşam Desteği)',
+    shortTitle: 'Su & Beslenme',
     iconHtml: '<i class="fa-solid fa-bottle-water" style="color:#38BDF8"></i>',
     desc: 'Afet sonrası şebeke suyu ve market erişimi kesildiğinde hayatta kalmayı sağlayan temel su ve bozulmayan yüksek enerjili besinler.'
   },
   {
     id: 'ilkyardim',
     title: '2. Hilalli İlk Yardım ve Tıbbi Malzemeler',
+    shortTitle: 'İlk Yardım',
     iconHtml: '<svg class="ico-hilal-bag" style="color:#EF4444" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg>',
     desc: 'Yaralanma, kanama, kırık, yanık ve kronik hastalıklarda sağlık ekipleri ulaşana kadar hayat kurtaran tıbbi donanım.'
   },
   {
     id: 'enerji-haberlesme',
     title: '3. Aydınlatma, Haberleşme ve Enerji',
+    shortTitle: 'Enerji & İletişim',
     iconHtml: '<i class="fa-solid fa-bolt" style="color:#F59E0B"></i>',
     desc: 'Elektrik ve baz istasyonu kesintilerinde karanlıkta güvenli hareket etmeyi, ses duyurmayı ve resmi AFAD duyurularını dinlemeyi sağlar.'
   },
   {
     id: 'barinma-giyim',
     title: '4. Barınma, Giyim ve Isı Koruması',
+    shortTitle: 'Barınma & Giyim',
     iconHtml: '<i class="fa-solid fa-tent" style="color:#10B981"></i>',
     desc: 'Açık alanda gece soğuğu, yağmur ve vücut ısısı kaybı riskine karşı koruyucu giysi ve barınma malzemeleri.'
   },
   {
     id: 'arac-guvenlik',
     title: '5. Araç-Gereç, Teknik ve Enkaz Güvenliği',
+    shortTitle: 'Teknik & Enkaz',
     iconHtml: '<i class="fa-solid fa-screwdriver-wrench" style="color:#A6C8E2"></i>',
     desc: 'Enkaz tozundan, kırık camlardan ve gaz kaçaklarından korunmak; tesisat vanalarını kapatmak ve acil onarım yapmak için teknik ekipmanlar.'
   },
   {
     id: 'hijyen',
     title: '6. Temizlik ve Sağlıklı Yaşam (Hijyen)',
+    shortTitle: 'Hijyen',
     iconHtml: '<i class="fa-solid fa-pump-soap" style="color:#6EE7B7"></i>',
     desc: 'Afet sonrasında salgın hastalıkları ve enfeksiyonları önlemek için kişisel temizlik ve atık yalıtım malzemeleri.'
   },
   {
     id: 'evrak-plan',
     title: '7. Resmi Belgeler, Nakit ve Aile Afet Planı',
+    shortTitle: 'Evrak & Plan',
     iconHtml: '<i class="fa-solid fa-file-shield" style="color:#FCD34D"></i>',
     desc: 'Kimlik tespiti, tıbbi geçmiş, mülkiyet hakları, nakit ihtiyacı ve aile bireylerinin afet sonrası buluşma planı.'
   },
   {
     id: 'ozel-gruplar',
     title: '8. Bebek, Yaşlı, Özel Gereksinim ve Can Dostlarımız',
+    shortTitle: 'Özel Gruplar',
     iconHtml: '<i class="fa-solid fa-hands-holding-child" style="color:#F472B6"></i>',
     desc: 'Bebekler, küçük çocuklar, yaşlılar, engelli bireyler ve evcil hayvanlar için özel bakım ve yaşam malzemeleri.'
   }
@@ -1926,7 +1934,7 @@ function renderEmergencyKitChecklist() {
       ...allCategories.map(cat => {
         const cItems = allItems.filter(i => i.cat === cat.id);
         const cDone = cItems.filter(i => Boolean(saved[i.id])).length;
-        const shortName = cat.title.replace(/^\d+\.\s*/, '');
+        const shortName = cat.shortTitle || cat.title.replace(/^\d+\.\s*/, '');
         return `<button type="button" class="cat-filter-pill ${kitActiveCategory === cat.id ? 'active' : ''}" onclick="setKitActiveCategory('${cat.id}')">${escapeHtml(shortName)} (${cDone}/${cItems.length})</button>`;
       })
     ];

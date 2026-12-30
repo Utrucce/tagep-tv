@@ -178,11 +178,11 @@ nav.top-nav {
 .nav-links {
   display: flex;
   align-items: center;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.nav-links::-webkit-scrollbar {
-  display: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
 }
 
 .nav-link {
@@ -807,14 +807,10 @@ a[href*="doubleclick.net"] {
 .cat-pills-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: none;
   flex: 1;
-  min-width: 240px;
-}
-.cat-pills-row::-webkit-scrollbar {
-  display: none;
+  min-width: 0;
 }
 
 .cat-filter-pill {
@@ -2383,7 +2379,7 @@ footer.site-footer {
   .nav-link {
     font-size: 12.5px;
     letter-spacing: 0.04em;
-    padding: 0 0.46rem;
+    padding: 0 0.48rem;
     gap: 4px;
   }
   .nav-right {
@@ -2397,8 +2393,41 @@ footer.site-footer {
   }
   .nav-link {
     font-size: 12px;
-    letter-spacing: 0.03em;
-    padding: 0 0.4rem;
+    letter-spacing: 0.02em;
+    padding: 0 0.38rem;
+  }
+}
+
+@media (max-width: 1120px) and (min-width: 769px) {
+  :root {
+    --nav-h: 98px;
+  }
+  nav.top-nav {
+    height: auto;
+    min-height: var(--nav-h);
+    flex-wrap: wrap;
+    padding: 0.45rem 0.85rem 0.2rem;
+    row-gap: 0.25rem;
+  }
+  .nav-brand {
+    order: 1;
+  }
+  .nav-right {
+    order: 2;
+  }
+  .nav-links {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-top: 1px solid var(--border);
+    padding-top: 0.25rem;
+    gap: 2px;
+  }
+  .nav-link {
+    height: 36px;
+    padding: 0 0.52rem;
+    font-size: 12px;
   }
 }
 
@@ -2515,6 +2544,14 @@ footer.site-footer {
   .filter-search-bar {
     padding: 0.7rem;
   }
+  .cat-pills-row {
+    gap: 6px;
+  }
+  .cat-filter-pill {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    letter-spacing: 0.03em;
+  }
   .search-input-wrap {
     flex: 1 1 100%;
     min-width: 0;
@@ -2574,10 +2611,14 @@ footer.site-footer {
   .legal-nav {
     position: static;
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .legal-tab {
-    white-space: nowrap;
+    white-space: normal;
+    flex: 1 1 auto;
+    font-size: 12px;
+    padding: 8px 10px;
   }
 
   .kvkk-cookie-bar {

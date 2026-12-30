@@ -970,6 +970,7 @@ function wipeAllLocalUserData() {
     localStorage.removeItem(KIT_META_STORAGE_KEY);
     localStorage.removeItem(SAVED_ASSEMBLY_STORAGE_KEY);
     localStorage.removeItem(WALLET_CARD_STORAGE_KEY);
+    localStorage.removeItem(QUIZ_RECORDS_STORAGE_KEY);
   } catch (e) {}
   privacyPrefs = { decided: false, youtubeEmbed: false, functionalStorage: false, strictAdBlock: true };
   closePrivacySettingsModal();
@@ -1209,7 +1210,7 @@ function refreshAllActivePlayers() {
 
 // 2. SAYFA YÖNLENDİRME (SPA + TELEFON ALT DOCK SENKRONU)
 function showPage(pageId) {
-  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'deprem', 'acil', 'hakkimizda', 'gonullu', 'hukuki'];
+  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'deprem', 'acil', 'yarisma', 'hakkimizda', 'gonullu', 'hukuki'];
   if (!validPages.includes(pageId)) pageId = 'home';
   currentPage = pageId;
 
@@ -1230,6 +1231,8 @@ function showPage(pageId) {
   } else if (pageId === 'acil') {
     renderOfflinePocketGuides();
     renderEmergencyWalletCard();
+  } else if (pageId === 'yarisma') {
+    initQuizArenaLobby();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -3023,6 +3026,704 @@ function downloadEmergencyWalletCardPng() {
   link.click();
   showToast('Cüzdan tipi acil durum kartınız PNG olarak indirildi!');
 }
+
+// ==========================================================================
+// 12. DEVASA TAGEP AFET & İLK YARDIM BİLGİ YARIŞMASI ARENASI MOTORU
+// ==========================================================================
+const QUIZ_RECORDS_STORAGE_KEY = 'tagep_tv_quiz_records_v1';
+
+const QUIZ_CATEGORIES_META = [
+  { id: 'tumu', label: 'Tüm Konular (Büyük Maraton)', icon: '🏆', desc: 'Tüm afet, ilk yardım, yangın ve sismoloji konularından karma.' },
+  { id: 'deprem', label: 'Deprem & Toplanma', icon: '🏚️', desc: 'Yaşam üçgeni, Çök-Kapan-Tutun, artçılar ve tahliye.' },
+  { id: 'ilkyardim', label: 'İlk Yardım, CPR & Heimlich', icon: '🩺', desc: 'Temel yaşam desteği, kanama, turnike, yanık ve kırıklar.' },
+  { id: 'yangin', label: 'Yangın, LPG & Doğalgaz', icon: '🔥', desc: 'Yangın sınıfları, yağ yangını, gaz kaçakları ve CO₂.' },
+  { id: 'kurtarma', label: 'Metro, Asansör & Kurtarma', icon: '🛟', desc: 'Kentsel teknik kazalar, tünel, ekip çalışması ve hayvan kurtarma.' },
+  { id: 'kbrn-doga', label: 'Sel, Çığ, KBRN & Doğa', icon: '🌊', desc: 'Sel, heyelan, çığ, yıldırım, KBRN ve doğada kalma.' },
+  { id: 'canta-hazirlik', label: '72 Saat Afet Çantası', icon: '🎒', desc: 'Su, gıda, yenileme takvimi ve kişisel hazırlık.' },
+  { id: 'canli-acik-veri', label: 'Canlı Açık Veri (Kandilli/AFAD)', icon: '📡', desc: 'Canlı Türkiye deprem verilerinden üretilen güncel sorular!' }
+];
+
+let quizFullBank = [];
+let quizDynamicLiveQuestions = [];
+let quizBankLoaded = false;
+let quizSelectedCat = 'tumu';
+let quizSelectedMode = 'marathon';
+let quizSelectedDiff = 'all';
+
+let activeQuizSession = {
+  questions: [],
+  index: 0,
+  score: 0,
+  correctCount: 0,
+  streak: 0,
+  maxStreak: 0,
+  lives: 3,
+  wrongQuestions: [],
+  jokers: { fifty: true, time: true, hint: true },
+  answered: false,
+  timerSec: 20,
+  timerHandle: null
+};
+
+async function ensureQuizBankLoaded() {
+  if (quizBankLoaded && quizFullBank.length > 0) return;
+  try {
+    const res = await fetch('quiz-bank.json?v=20261231d');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) quizFullBank = data;
+    }
+  } catch (e) {}
+
+  if (quizFullBank.length === 0 && typeof READINESS_QUIZ_QUESTIONS !== 'undefined') {
+    quizFullBank = READINESS_QUIZ_QUESTIONS.map((x, idx) => ({
+      id: 'fb-' + idx,
+      cat: 'deprem',
+      catLabel: 'Temel Afet',
+      diff: 'Temel',
+      videoId: 'RNx01qmksI8',
+      q: x.q,
+      options: x.options,
+      correct: x.correct,
+      hint: x.note,
+      exp: x.note
+    }));
+  }
+  quizBankLoaded = true;
+}
+
+async function injectLiveOpenDataQuizQuestions(showToastMsg = false) {
+  try {
+    const res = await fetch('https://api.orhanaydogdu.com.tr/deprem/kandilli/live');
+    if (!res.ok) return;
+    const json = await res.json();
+    const list = Array.isArray(json.result) ? json.result : [];
+    if (list.length < 4) return;
+
+    const latest = list[0];
+    const sortedByMag = [...list].sort((a, b) => (Number(b.mag) || 0) - (Number(a.mag) || 0));
+    const strongest = sortedByMag[0];
+    const distinctPlaces = [];
+    const seenPlace = new Set();
+    for (const item of list) {
+      const t = String(item.title || '').trim();
+      if (t && !seenPlace.has(t) && t !== strongest.title) {
+        seenPlace.add(t);
+        distinctPlaces.push(t);
+      }
+      if (distinctPlaces.length >= 3) break;
+    }
+
+    const gen = [];
+    if (strongest && distinctPlaces.length === 3) {
+      const opts = [strongest.title, ...distinctPlaces];
+      const magVal = Number(strongest.mag).toFixed(1);
+      gen.push({
+        id: 'live-q-1',
+        cat: 'canli-acik-veri',
+        catLabel: 'Canlı Kandilli Verisi',
+        diff: 'Orta',
+        videoId: 'RNx01qmksI8',
+        q: `[CANLI AÇIK VERİ] Kandilli Rasathanesi’nin yayınladığı son ${list.length} deprem kaydı içindeki en yüksek büyüklüklü (${magVal}) sarsıntının merkezi neresidir?`,
+        options: opts,
+        correct: 0,
+        hint: `Bu sarsıntı ${strongest.date_time || 'son 24 saat'} tarihinde ${strongest.depth || '?'} km derinlikte kaydedildi.`,
+        exp: `Canlı Kandilli açık verisine göre en yüksek büyüklüklü (${magVal}) sarsıntı ${strongest.title} bölgesinde (${strongest.depth} km derinlik) kaydedildi.`
+      });
+    }
+
+    if (latest) {
+      const realDepth = Math.round(Number(latest.depth) || 7);
+      const fakeDepths = [realDepth + 18, realDepth + 42, Math.max(1, realDepth - 4 === realDepth ? realDepth + 7 : Math.abs(realDepth - 4))];
+      gen.push({
+        id: 'live-q-2',
+        cat: 'canli-acik-veri',
+        catLabel: 'Canlı Kandilli Verisi',
+        diff: 'Uzman',
+        videoId: 'RNx01qmksI8',
+        q: `[CANLI AÇIK VERİ] Son kaydedilen "${latest.title}" (Büyüklük: ${Number(latest.mag).toFixed(1)}) depreminin odak derinliği yaklaşık kaç kilometredir?`,
+        options: [
+          `${fakeDepths[0]} km`,
+          `${realDepth} km`,
+          `${fakeDepths[1]} km`,
+          `${fakeDepths[2]} km`
+        ],
+        correct: 1,
+        hint: 'Kandilli canlı harita verisinde yer alan en güncel kaydın odak derinliğini hatırlayın.',
+        exp: `Canlı Kandilli Rasathanesi kaydına göre "${latest.title}" sarsıntısı yerin yaklaşık ${realDepth} km altında meydana gelmiştir.`
+      });
+    }
+
+    // AFAD verisiyle bir karşılaştırma sorusu
+    gen.push({
+      id: 'live-q-3',
+      cat: 'canli-acik-veri',
+      catLabel: 'Canlı Açık Veri',
+      diff: 'Temel',
+      videoId: 'RNx01qmksI8',
+      q: `[CANLI AÇIK VERİ] Şu anda sistemde izlenen son Kandilli veri akışında son 24 saat içinde 4.0 ve üzeri büyüklükte sarsıntı sayısı kaçtır?`,
+      options: (() => {
+        const c = list.filter(x => (Number(x.mag) || 0) >= 4.0).length;
+        const set = new Set([c]);
+        let k = 1;
+        while (set.size < 4) { set.add(c + k); k++; }
+        return Array.from(set).map(n => `${n} Adet`);
+      })(),
+      correct: 0,
+      hint: 'Deprem büyüklüğü arttıkça gerçekleşme sıklığı doğada logaritmik olarak azalır.',
+      exp: `Canlı Kandilli akışındaki son ${list.length} kaydın ${list.filter(x => (Number(x.mag) || 0) >= 4.0).length} tanesi 4.0 ve üzeri büyüklüktedir.`
+    });
+
+    quizDynamicLiveQuestions = gen;
+    renderQuizLobbyStatsAndCats();
+    if (showToastMsg) showToast(`${gen.length} canlı açık veri sorusu Kandilli akışından üretildi!`);
+  } catch (e) {}
+}
+
+function getCombinedQuizPool() {
+  return [...quizFullBank, ...quizDynamicLiveQuestions];
+}
+
+function computeVolunteerRank(bestScore) {
+  if (bestScore >= 3000) return 'TAGEP Baş Eğitmeni';
+  if (bestScore >= 1800) return 'Kıdemli Afet Lideri';
+  if (bestScore >= 1000) return 'Saha Gönüllüsü';
+  if (bestScore >= 400) return 'Bilinçli Vatandaş';
+  return 'Afet Çırağı';
+}
+
+function readQuizRecords() {
+  if (!privacyPrefs.functionalStorage) return { bestScore: 0, history: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(QUIZ_RECORDS_STORAGE_KEY) || '{}');
+    return {
+      bestScore: Number(raw.bestScore) || 0,
+      history: Array.isArray(raw.history) ? raw.history : []
+    };
+  } catch (e) {
+    return { bestScore: 0, history: [] };
+  }
+}
+
+function saveQuizRecord(score, accPct, modeName, catLabel) {
+  if (!privacyPrefs.functionalStorage) return;
+  const rec = readQuizRecords();
+  rec.bestScore = Math.max(rec.bestScore, score);
+  rec.history.unshift({
+    score,
+    accPct,
+    modeName,
+    catLabel,
+    date: new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+  });
+  rec.history = rec.history.slice(0, 6);
+  try { localStorage.setItem(QUIZ_RECORDS_STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
+}
+
+async function initQuizArenaLobby() {
+  await ensureQuizBankLoaded();
+  renderQuizLobbyStatsAndCats();
+  if (quizDynamicLiveQuestions.length === 0) {
+    injectLiveOpenDataQuizQuestions(false);
+  }
+}
+
+function renderQuizLobbyStatsAndCats() {
+  const pool = getCombinedQuizPool();
+  const rec = readQuizRecords();
+
+  const totEl = document.getElementById('quizBankTotalStat');
+  const bestEl = document.getElementById('quizBestScoreStat');
+  const rankEl = document.getElementById('quizRankStat');
+  if (totEl) totEl.textContent = `${pool.length} Soru`;
+  if (bestEl) bestEl.textContent = `${rec.bestScore} Puan`;
+  if (rankEl) rankEl.textContent = computeVolunteerRank(rec.bestScore);
+
+  const catGrid = document.getElementById('quizCategoryCardsGrid');
+  if (catGrid) {
+    catGrid.innerHTML = QUIZ_CATEGORIES_META.map(c => {
+      const cnt = c.id === 'tumu' ? pool.length : pool.filter(q => q.cat === c.id).length;
+      return `
+        <button type="button" class="quiz-cat-card ${quizSelectedCat === c.id ? 'active' : ''}" onclick="selectQuizCategory('${c.id}')">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span style="font-size:1.35rem">${c.icon}</span>
+            <span class="tag primary">${cnt} Soru</span>
+          </div>
+          <div style="font-family:var(--fd);font-size:1.15rem;font-weight:800;margin-top:4px">${escapeHtml(c.label)}</div>
+          <div style="font-size:11.8px;color:var(--text2);line-height:1.4">${escapeHtml(c.desc)}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  const lbEl = document.getElementById('quizLeaderboardMount');
+  if (lbEl) {
+    if (rec.history.length === 0) {
+      lbEl.innerHTML = '<div style="padding:12px;border-radius:10px;background:rgba(2,19,41,0.75);border:1px solid var(--border);font-size:13px;color:var(--text2)">Henüz tamamlanmış yarışma yok. İlk yarışmanı başlatarak Gönüllü Rütbeni yükselt!</div>';
+    } else {
+      lbEl.innerHTML = rec.history.map((h, i) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;background:rgba(2,19,41,0.82);border:1px solid var(--border)">
+          <div style="min-width:0">
+            <div style="font-family:var(--fd);font-size:14.5px;font-weight:700;color:#fff">#${i + 1} · ${escapeHtml(h.catLabel)}</div>
+            <div style="font-family:var(--fm);font-size:10px;color:var(--sky)">${escapeHtml(h.modeName)} · %${h.accPct} Başarı · ${escapeHtml(h.date)}</div>
+          </div>
+          <span class="tag gold">${h.score} Puan</span>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+function selectQuizCategory(catId) {
+  quizSelectedCat = catId;
+  renderQuizLobbyStatsAndCats();
+}
+
+function selectQuizMode(modeId) {
+  quizSelectedMode = modeId;
+  document.querySelectorAll('#quizModeCardsGrid .quiz-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.qmode === modeId);
+  });
+}
+
+function selectQuizDifficulty(diff) {
+  quizSelectedDiff = diff;
+  document.querySelectorAll('#quizDiffFilterRow .cat-filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.qdiff === diff);
+  });
+}
+
+function playQuizTone(kind) {
+  const chk = document.getElementById('quizSoundToggle');
+  if (chk && !chk.checked) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (kind === 'correct') {
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+      osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.29);
+    } else if (kind === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.setValueAtTime(165, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.29);
+    }
+    setTimeout(() => { try { ctx.close(); } catch (e) {} }, 400);
+  } catch (e) {}
+}
+
+function shuffleQuizArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function cloneQuestionWithShuffledOptions(qItem) {
+  const indices = qItem.options.map((_, idx) => idx);
+  const shuffled = shuffleQuizArray(indices);
+  return {
+    ...qItem,
+    options: shuffled.map(i => qItem.options[i]),
+    correct: shuffled.indexOf(qItem.correct)
+  };
+}
+
+async function startBigQuizSession(customQuestions = null) {
+  await ensureQuizBankLoaded();
+  const pool = getCombinedQuizPool();
+
+  let selected = customQuestions;
+  if (!selected) {
+    selected = pool.filter(q => {
+      const catOk = quizSelectedCat === 'tumu' || q.cat === quizSelectedCat;
+      const diffOk = quizSelectedDiff === 'all' || q.diff === quizSelectedDiff;
+      return catOk && diffOk;
+    });
+    if (selected.length === 0) {
+      selected = pool.filter(q => quizSelectedCat === 'tumu' || q.cat === quizSelectedCat);
+    }
+    selected = shuffleQuizArray(selected);
+
+    const limitMap = { learning: 12, marathon: 15, exam: 20, survival: pool.length };
+    const limit = limitMap[quizSelectedMode] || 15;
+    selected = selected.slice(0, limit);
+  }
+
+  activeQuizSession = {
+    questions: selected.map(cloneQuestionWithShuffledOptions),
+    index: 0,
+    score: 0,
+    correctCount: 0,
+    streak: 0,
+    maxStreak: 0,
+    lives: 3,
+    wrongQuestions: [],
+    jokers: { fifty: true, time: true, hint: true },
+    answered: false,
+    timerSec: quizSelectedMode === 'exam' ? 25 : 20,
+    timerHandle: null
+  };
+
+  document.getElementById('quizLobbyView').style.display = 'none';
+  document.getElementById('quizResultView').style.display = 'none';
+  document.getElementById('quizArenaStage').style.display = 'block';
+  renderCurrentArenaQuestion();
+}
+
+function startWrongReviewSession() {
+  if (!activeQuizSession.wrongQuestions || activeQuizSession.wrongQuestions.length === 0) return;
+  quizSelectedMode = 'learning';
+  startBigQuizSession(activeQuizSession.wrongQuestions);
+}
+
+function clearQuizTimer() {
+  if (activeQuizSession.timerHandle) {
+    clearInterval(activeQuizSession.timerHandle);
+    activeQuizSession.timerHandle = null;
+  }
+}
+
+function exitQuizToLobby() {
+  clearQuizTimer();
+  document.getElementById('quizArenaStage').style.display = 'none';
+  document.getElementById('quizResultView').style.display = 'none';
+  document.getElementById('quizLobbyView').style.display = 'block';
+  renderQuizLobbyStatsAndCats();
+}
+
+function renderCurrentArenaQuestion() {
+  clearQuizTimer();
+  const st = activeQuizSession;
+  const qItem = st.questions[st.index];
+  if (!qItem) {
+    finishQuizSession();
+    return;
+  }
+
+  st.answered = false;
+  document.getElementById('qaProgressPill').textContent = `SORU ${st.index + 1} / ${st.questions.length}`;
+  document.getElementById('qaCategoryPill').textContent = qItem.catLabel || 'Afet Bilinci';
+  document.getElementById('qaDiffPill').textContent = qItem.diff || 'Temel';
+  document.getElementById('qaScorePill').textContent = `${st.score} Puan`;
+  const mult = Math.min(4, 1 + Math.floor(st.streak / 2));
+  document.getElementById('qaStreakPill').textContent = `🔥 Seri x${mult} (${st.streak})`;
+
+  const livesEl = document.getElementById('qaLivesPill');
+  if (livesEl) {
+    livesEl.style.display = quizSelectedMode === 'survival' ? 'inline-block' : 'none';
+    livesEl.textContent = '❤️'.repeat(Math.max(0, st.lives)) + '🖤'.repeat(Math.max(0, 3 - st.lives));
+  }
+
+  document.getElementById('joker5050').disabled = !st.jokers.fifty;
+  document.getElementById('jokerTime').disabled = !st.jokers.time || quizSelectedMode === 'learning';
+  document.getElementById('jokerHint').disabled = !st.jokers.hint;
+
+  document.getElementById('qaQuestionText').textContent = qItem.q;
+  const hintBox = document.getElementById('qaHintBox');
+  if (hintBox) { hintBox.style.display = 'none'; hintBox.textContent = ''; }
+  document.getElementById('qaExplanationPanel').style.display = 'none';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('qaOptionsGrid');
+  grid.innerHTML = qItem.options.map((opt, idx) => `
+    <button type="button" class="quiz-option-btn" data-opt-idx="${idx}" onclick="submitQuizAnswer(${idx})">
+      <span class="quiz-opt-letter">${letters[idx] || idx + 1}</span>
+      <span>${escapeHtml(opt)}</span>
+    </button>
+  `).join('');
+
+  const timerRow = document.getElementById('qaTimerRow');
+  if (quizSelectedMode === 'learning') {
+    if (timerRow) timerRow.style.display = 'none';
+  } else {
+    if (timerRow) timerRow.style.display = 'block';
+    const baseSec = quizSelectedMode === 'exam' ? 25 : 20;
+    st.timerSec = baseSec;
+    updateArenaTimerUi(baseSec);
+    st.timerHandle = setInterval(() => {
+      st.timerSec--;
+      updateArenaTimerUi(baseSec);
+      if (st.timerSec <= 0) {
+        clearQuizTimer();
+        submitQuizAnswer(-1); // Süre doldu
+      }
+    }, 1000);
+  }
+}
+
+function updateArenaTimerUi(maxSec) {
+  const txt = document.getElementById('qaTimerText');
+  const fill = document.getElementById('qaTimerFill');
+  if (txt) txt.textContent = `${Math.max(0, activeQuizSession.timerSec)} sn`;
+  if (fill) {
+    const pct = Math.max(0, Math.min(100, (activeQuizSession.timerSec / maxSec) * 100));
+    fill.style.width = `${pct}%`;
+  }
+}
+
+function useQuizJoker(kind) {
+  const st = activeQuizSession;
+  if (st.answered) return;
+  const qItem = st.questions[st.index];
+  if (!qItem) return;
+
+  if (kind === 'fifty' && st.jokers.fifty) {
+    st.jokers.fifty = false;
+    const wrongIndices = qItem.options.map((_, i) => i).filter(i => i !== qItem.correct);
+    const toHide = shuffleQuizArray(wrongIndices).slice(0, 2);
+    toHide.forEach(idx => {
+      const btn = document.querySelector(`.quiz-option-btn[data-opt-idx="${idx}"]`);
+      if (btn) btn.classList.add('opt-eliminated');
+    });
+    document.getElementById('joker5050').disabled = true;
+  } else if (kind === 'time' && st.jokers.time && quizSelectedMode !== 'learning') {
+    st.jokers.time = false;
+    st.timerSec += 15;
+    updateArenaTimerUi(Math.max(25, st.timerSec));
+    document.getElementById('jokerTime').disabled = true;
+    showToast('+15 saniye ek süre eklendi!');
+  } else if (kind === 'hint' && st.jokers.hint) {
+    st.jokers.hint = false;
+    const hintBox = document.getElementById('qaHintBox');
+    if (hintBox) {
+      hintBox.innerHTML = `<i class="fa-solid fa-lightbulb"></i> <strong>Eğitmen İpucu:</strong> ${escapeHtml(qItem.hint || qItem.exp)}`;
+      hintBox.style.display = 'block';
+    }
+    document.getElementById('jokerHint').disabled = true;
+  }
+}
+
+function submitQuizAnswer(pickedIdx) {
+  const st = activeQuizSession;
+  if (st.answered) return;
+  st.answered = true;
+  clearQuizTimer();
+
+  const qItem = st.questions[st.index];
+  const isCorrect = pickedIdx === qItem.correct;
+
+  document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+    btn.disabled = true;
+    const idx = Number(btn.dataset.optIdx);
+    if (idx === qItem.correct) btn.classList.add('opt-correct');
+    else if (idx === pickedIdx && !isCorrect) btn.classList.add('opt-wrong');
+  });
+
+  if (isCorrect) {
+    playQuizTone('correct');
+    st.correctCount++;
+    st.streak++;
+    st.maxStreak = Math.max(st.maxStreak, st.streak);
+    const mult = Math.min(4, 1 + Math.floor((st.streak - 1) / 2));
+    const diffBase = qItem.diff === 'Uzman' ? 150 : (qItem.diff === 'Orta' ? 120 : 100);
+    const timeBonus = quizSelectedMode === 'learning' ? 0 : Math.max(0, st.timerSec * 3);
+    st.score += (diffBase + timeBonus) * mult;
+  } else {
+    playQuizTone('wrong');
+    st.streak = 0;
+    st.lives--;
+    st.wrongQuestions.push(qItem);
+  }
+
+  document.getElementById('qaScorePill').textContent = `${st.score} Puan`;
+  const mult = Math.min(4, 1 + Math.floor(st.streak / 2));
+  document.getElementById('qaStreakPill').textContent = `🔥 Seri x${mult} (${st.streak})`;
+
+  const livesEl = document.getElementById('qaLivesPill');
+  if (livesEl && quizSelectedMode === 'survival') {
+    livesEl.textContent = '❤️'.repeat(Math.max(0, st.lives)) + '🖤'.repeat(Math.max(0, 3 - st.lives));
+  }
+
+  const expPanel = document.getElementById('qaExplanationPanel');
+  const statusLine = document.getElementById('qaExpStatusLine');
+  const expText = document.getElementById('qaExpText');
+  const nextBtn = document.getElementById('qaNextBtn');
+  if (statusLine) {
+    if (pickedIdx === -1) {
+      statusLine.innerHTML = '<span style="color:#FCD34D"><i class="fa-solid fa-clock"></i> Süre Doldu!</span>';
+    } else if (isCorrect) {
+      statusLine.innerHTML = '<span style="color:#6EE7B7"><i class="fa-solid fa-circle-check"></i> Doğru Cevap! Harikasınız.</span>';
+    } else {
+      statusLine.innerHTML = '<span style="color:#FCA5A5"><i class="fa-solid fa-circle-xmark"></i> Yanlış Cevap — Doğrusu İşaretlendi.</span>';
+    }
+  }
+  if (expText) expText.textContent = qItem.exp || '';
+
+  const isGameOverSurvival = quizSelectedMode === 'survival' && st.lives <= 0;
+  const isLastQ = st.index >= st.questions.length - 1;
+  if (nextBtn) {
+    nextBtn.innerHTML = (isGameOverSurvival || isLastQ)
+      ? 'Sonuçları Gör <i class="fa-solid fa-flag-checkered"></i>'
+      : 'Sonraki Soru <i class="fa-solid fa-arrow-right"></i>';
+  }
+  if (expPanel) expPanel.style.display = 'block';
+}
+
+function advanceQuizQuestion() {
+  const st = activeQuizSession;
+  if ((quizSelectedMode === 'survival' && st.lives <= 0) || st.index >= st.questions.length - 1) {
+    finishQuizSession();
+    return;
+  }
+  st.index++;
+  renderCurrentArenaQuestion();
+}
+
+function openRelatedQuizVideo() {
+  const qItem = activeQuizSession.questions[activeQuizSession.index];
+  if (qItem && qItem.videoId) {
+    openVideoModal(qItem.videoId);
+  }
+}
+
+function finishQuizSession() {
+  clearQuizTimer();
+  const st = activeQuizSession;
+  const totalAnswered = Math.min(st.questions.length, st.index + (st.answered ? 1 : 0));
+  const accPct = totalAnswered > 0 ? Math.round((st.correctCount / totalAnswered) * 100) : 0;
+
+  const modeLabels = { marathon: 'Hızlı Maraton', learning: 'Klasik Eğitim', survival: 'Hayatta Kalma', exam: 'Sertifika Sınavı' };
+  const catMeta = QUIZ_CATEGORIES_META.find(c => c.id === quizSelectedCat);
+  saveQuizRecord(st.score, accPct, modeLabels[quizSelectedMode] || 'Maraton', catMeta ? catMeta.label : 'Karma');
+
+  document.getElementById('quizArenaStage').style.display = 'none';
+  document.getElementById('quizResultView').style.display = 'block';
+
+  const rec = readQuizRecords();
+  const earnedRank = computeVolunteerRank(Math.max(st.score, rec.bestScore));
+
+  document.getElementById('qrHeadline').textContent = accPct >= 75
+    ? 'MÜKEMMEL AFET BİLİNCİ!'
+    : (accPct >= 50 ? 'GÜZEL PERFORMANS!' : 'BİLGİLERİNİZİ GÜÇLENDİRİN!');
+  document.getElementById('qrSummarySub').textContent = `${totalAnswered} sorudan ${st.correctCount} tanesini doğru yanıtlayarak %${accPct} başarı elde ettiniz.`;
+
+  document.getElementById('qrMetricsGrid').innerHTML = `
+    <div class="kit-metric-box"><div class="kit-metric-lbl">TOPLAM PUAN</div><div class="kit-metric-val" style="color:var(--gold)">${st.score}</div></div>
+    <div class="kit-metric-box"><div class="kit-metric-lbl">DOĞRULUK ORANI</div><div class="kit-metric-val" style="color:#6EE7B7">%${accPct}</div></div>
+    <div class="kit-metric-box"><div class="kit-metric-lbl">EN UZUN SERİ</div><div class="kit-metric-val" style="color:#38BDF8">${st.maxStreak} Doğru</div></div>
+    <div class="kit-metric-box"><div class="kit-metric-lbl">GÖNÜLLÜ RÜTBENİZ</div><div class="kit-metric-val" style="font-size:1.3rem;color:#fff">${escapeHtml(earnedRank)}</div></div>
+  `;
+
+  const retryBtn = document.getElementById('qrRetryWrongBtn');
+  if (retryBtn) {
+    retryBtn.style.display = st.wrongQuestions.length > 0 ? 'inline-flex' : 'none';
+  }
+
+  renderQuizCertificateCanvas(st.score, accPct, earnedRank);
+}
+
+function renderQuizCertificateCanvas(scoreArg, accArg, rankArg) {
+  const canvas = document.getElementById('quizCertificateCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const st = activeQuizSession;
+  const score = typeof scoreArg === 'number' ? scoreArg : st.score;
+  const totalAns = Math.max(1, Math.min(st.questions.length, st.index + 1));
+  const acc = typeof accArg === 'number' ? accArg : Math.round((st.correctCount / totalAns) * 100);
+  const rank = rankArg || computeVolunteerRank(Math.max(score, readQuizRecords().bestScore));
+  const name = document.getElementById('qrCertNameInput')?.value.trim() || 'TAGEP AFET GÖNÜLLÜSÜ';
+
+  const grad = ctx.createLinearGradient(0, 0, 900, 560);
+  grad.addColorStop(0, '#021329');
+  grad.addColorStop(0.5, '#03254A');
+  grad.addColorStop(1, '#063C75');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 900, 560);
+
+  // Altın çerçeve
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(20, 20, 860, 520);
+  ctx.strokeStyle = 'rgba(203, 228, 245, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(32, 32, 836, 496);
+
+  // Hilal Rozeti
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.arc(800, 92, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#E11D48';
+  ctx.beginPath();
+  ctx.arc(797, 92, 21, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.arc(807, 92, 16.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#F59E0B';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('TAGEP • TÜRKİYE AFET GÖNÜLLÜLERİ EĞİTİM PLATFORMU', 56, 78);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillText('AFET BİLİNCİ BAŞARI BELGESİ', 56, 128);
+
+  ctx.fillStyle = '#A6C8E2';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('Sayın', 56, 195);
+
+  ctx.fillStyle = '#FCD34D';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText(name.slice(0, 28), 56, 245);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '500 20px sans-serif';
+  ctx.fillText('TAGEP Afet, İlk Yardım ve Yangın Güvenliği Bilgi Yarışmasını', 56, 305);
+  ctx.fillText(`%${acc} doğruluk oranı ve ${score} puan ile tamamlayarak`, 56, 338);
+
+  ctx.fillStyle = '#6EE7B7';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(`“${rank}” unvanını kazanmıştır.`, 56, 388);
+
+  ctx.fillStyle = '#75A7CA';
+  ctx.font = '500 15px sans-serif';
+  ctx.fillText(`Tarih: ${new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })}  •  Kaynak: @ismetmacit7776 Eğitim Arşivi`, 56, 488);
+}
+
+function downloadQuizCertificatePng() {
+  renderQuizCertificateCanvas();
+  const canvas = document.getElementById('quizCertificateCanvas');
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = 'tagep-bilgi-yarismasi-basari-belgesi.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('TAGEP Başarı Belgeniz PNG olarak indirildi!');
+}
+
+window.addEventListener('keydown', (e) => {
+  if (currentPage === 'yarisma' && document.getElementById('quizArenaStage')?.style.display === 'block') {
+    if (['1', '2', '3', '4'].includes(e.key) && !activeQuizSession.answered) {
+      const idx = Number(e.key) - 1;
+      const btn = document.querySelector(`.quiz-option-btn[data-opt-idx="${idx}"]`);
+      if (btn && !btn.classList.contains('opt-eliminated')) {
+        submitQuizAnswer(idx);
+      }
+    } else if (e.key === 'Enter' && activeQuizSession.answered) {
+      advanceQuizQuestion();
+    }
+  }
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   loadPrivacyPreferences();

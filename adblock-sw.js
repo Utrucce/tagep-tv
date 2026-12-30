@@ -4,12 +4,13 @@
    2) Temel site dosyalarını çevrimdışı (elektrik/şebeke kesintisi) için önbelleğe alır.
    ========================================================================== */
 
-const OFFLINE_CACHE_NAME = 'tagep-tv-offline-v2';
+const OFFLINE_CACHE_NAME = 'tagep-tv-offline-v3';
 const CORE_OFFLINE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=20261231c',
-  './app.js?v=20261231c',
+  './styles.css?v=20261231e',
+  './app.js?v=20261231d',
+  './quiz-bank.json?v=20261231d',
   './manifest.webmanifest',
   './tagep-logo.png',
   './tagep-logo-hd.png',

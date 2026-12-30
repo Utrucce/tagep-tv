@@ -1,0 +1,1130 @@
+[
+  {
+    "id": "dep-1",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Deprem sarsıntısı başladığında bina içindeyseniz uygulanması gereken tek doğru yaşam üçgeni/korunma hareketi nedir?",
+    "options": [
+      "Hemen merdivenlere koşarak binadan çıkmaya çalışmak",
+      "Sağlam bir eşyanın yanında ÇÖK – KAPAN – TUTUN pozisyonu almak",
+      "Kapı eşiğinin altında ayakta beklemek",
+      "Asansörle hızlıca zemin kata inmek"
+    ],
+    "correct": 1,
+    "hint": "Merdivenler ve asansörler sarsıntıda en erken hasar gören noktalardır; baş ve enseyi korumaya odaklanın.",
+    "exp": "Sarsıntı sırasında merdivenler, asansörler ve balkonlar en riskli bölümlerdir. Sağlam bir nesnenin yanında diz çöküp baş ve enseyi ellerle kapatarak tutunmak hayatta kalma şansını en yükseğe çıkarır."
+  },
+  {
+    "id": "dep-2",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Deprem anında kapı aralıklarında veya balkonlarda durmak neden tehlikeli ve yanlıştır?",
+    "options": [
+      "Kapıların kilit mekanizması her zaman kilitlenir",
+      "Sarsıntıyla kapı sertçe çarpabilir, balkon ve eşikler yapısal olarak zayıf kalıp çökebilir",
+      "Balkonlarda elektrik kaçağı oranı %100'dür",
+      "Kapı aralıkları hava akımını kestiği için"
+    ],
+    "correct": 1,
+    "hint": "Modern binalarda kapı kasaları taşıyıcı değildir; balkonlar ise konsol çıkma oldukları için ilk kopabilen alanlardandır.",
+    "exp": "Modern yapılarda kapı kasaları ek güvenlik sağlamaz; aksine kapı çarpmasıyla ezilme ve konsol balkonların devrilme riski çok yüksektir."
+  },
+  {
+    "id": "dep-3",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Sarsıntı durduktan sonra binayı terk etmeden önce hangi tesisat vanalarının kapatılması hayati önem taşır?",
+    "options": [
+      "Yalnızca internet modemi ve televizyon",
+      "Doğalgaz, su ve elektrik ana şalterleri/vanaları",
+      "Sadece kalorifer petek vanaları",
+      "Hiçbir şeye dokunulmamalıdır"
+    ],
+    "correct": 1,
+    "hint": "İkincil afetlerden (yangın ve su baskını) korunmak için enerji ve yakıt hatlarını kesmelisiniz.",
+    "exp": "Depremlerden sonraki en büyük ikincil yıkım nedeni gaz sızıntısı ve elektrik kıvılcımından çıkan yangınlardır. Gaz kokusu varsa elektrik düğmelerine dokunmadan gaz vanası kapatılıp çıkılmalıdır."
+  },
+  {
+    "id": "dep-4",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Deprem sırasında araç kullanıyorsanız ve bulunduğunuz yer güvenli/açık bir alansa ne yapmalısınız?",
+    "options": [
+      "Üst geçit veya köprü altına girip aracı durdurmak",
+      "Yolu tıkamadan sağa çekip kontağı kapatmak, köprü/bina/elektrik direklerinden uzakta araç içinde kalmak",
+      "Hızı artırarak en yakın otopark binasına girmek",
+      "Aracı yolun ortasında bırakıp apartman girişine koşmak"
+    ],
+    "correct": 1,
+    "hint": "Araç gövdesi dışarıdan düşecek küçük parçalara karşı koruma sağlar; ancak köprü ve yüksek binalardan uzak durulmalıdır.",
+    "exp": "Köprü, viyadük, tünel ve yüksek binalardan uzak açık bir noktada sağa yanaşıp kontağı kapatarak beklemek en güvenli davranıştır. Acil araç geçişi için yol kapatılmamalıdır."
+  },
+  {
+    "id": "dep-5",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Evlerde deprem öncesi ölümlerin ve ağır yaralanmaların yaklaşık %30–50’sine yol açan ‘yapısal olmayan tehlike’ aşağıdakilerden hangisidir?",
+    "options": [
+      "Duvar boyasının rengi",
+      "Duvara L-demirle sabitlenmemiş yüksek dolap, kitaplık, gardırop ve beyaz eşyalar",
+      "Halı ve perdeler",
+      "Pencere çerçevesinin PVC olması"
+    ],
+    "correct": 1,
+    "hint": "Sabitlenmemiş ağır mobilyalar devrilerek kaçış yollarını kapatabilir veya doğrudan ezilmeye yol açabilir.",
+    "exp": "Yüksek mobilyalar, televizyonlar ve su ısıtıcıları L-köşebent ve dübelle taşıyıcı duvara sabitlenmeli; yatak yanına ağır tablo veya raf asılmamalıdır."
+  },
+  {
+    "id": "dep-6",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Orta",
+    "videoId": "x0a9wLB20a8",
+    "q": "Afet sonrası iletişim şebekelerinin kilitlenmemesi için yakınlarla haberleşmede hangi yöntem önerilir?",
+    "options": [
+      "Görüntülü arama başlatıp hattı açık tutmak",
+      "Kısa SMS mesajı ve internet tabanlı kısa mesajlaşma kullanıp sesli aramaları acil durumlara bırakmak",
+      "Aynı anda tüm aile üyelerini konferansla aramak",
+      "112’yi arayıp akrabaların durumunu sormak"
+    ],
+    "correct": 1,
+    "hint": "Sesli aramalar baz istasyonlarının kapasitesini saniyeler içinde doldurur; metin verisi ise çok az bant genişliği kullanır.",
+    "exp": "Ses hatlarının 112 ve kurtarma koordinasyonuna açık kalması için sadece kısa SMS/mesaj kullanılmalı; ayrıca şehir dışı ortak bir irtibat kişisi üzerinden haberleşilmelidir."
+  },
+  {
+    "id": "dep-7",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Uzman",
+    "videoId": "RNx01qmksI8",
+    "q": "Richter / Moment Büyüklük ölçeğinde büyüklüğü 6.0 olan bir deprem, 5.0 olan bir depreme göre yer kabuğunda yaklaşık ne kadar daha fazla enerji açığa çıkarır?",
+    "options": [
+      "1.2 kat daha fazla",
+      "2 kat daha fazla",
+      "Yaklaşık 31.6 kat (neredeyse 32 kat) daha fazla enerji",
+      "1000 kat daha fazla"
+    ],
+    "correct": 2,
+    "hint": "Deprem büyüklüğü logaritmik bir ölçekle hesaplanır; her 1 tam birim artış dalga genliğini 10 kat, enerjiyi ~31.6 kat büyütür.",
+    "exp": "Moment büyüklük ölçeği logaritmiktir: Büyüklükteki her +1.0 artış, sismik dalga genliğinde 10 kat, açığa çıkan sismik enerjide ise yaklaşık 31.6 kat artış demektir."
+  },
+  {
+    "id": "dep-8",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Orta",
+    "videoId": "05Snf0iV5_I",
+    "q": "Okul veya kurum tahliye tatbikatlarında binayı terk ettikten sonra yapılması gereken ilk zorunlu işlem nedir?",
+    "options": [
+      "Öğrencilerin serbestçe evlerine dağılması",
+      "Önceden belirlenen Toplanma Alanında toplanıp yoklama alınması ve kayıp/yaralı tespiti yapılması",
+      "Kantin önünde beklemek",
+      "Çantaları almak için 5 dakika sonra içeri geri girmek"
+    ],
+    "correct": 1,
+    "hint": "İçeride kimsenin kalıp kalmadığını arama kurtarma ekiplerine bildirebilmek için sayısal teyit gerekir.",
+    "exp": "Tahliye sonrası güvenli toplanma alanında sınıf/ekip sorumlularınca eksiksiz yoklama alınmalı; içeride kalan veya yaralı bilgisi derhal kriz yönetimine iletilmelidir."
+  },
+  {
+    "id": "dep-9",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Temel",
+    "videoId": "x0a9wLB20a8",
+    "q": "Türkiye'de ikamet adresinize veya iş yerinize resmi olarak tanımlanmış ‘Afet ve Acil Durum Toplanma Alanı’nı hangi resmi kanaldan doğrulayabilirsiniz?",
+    "options": [
+      "Yalnızca sosyal medya gruplarından",
+      "e-Devlet Kapısı (AFAD Acil Durum Toplanma Alanı Sorgulama hizmeti) üzerinden",
+      "Rastgele açık otoparklardan",
+      "Kargo takip uygulamalarından"
+    ],
+    "correct": 1,
+    "hint": "Afet gelmeden önce tüm aile bireyleri bu adresleri öğrenip çevrimdışı not etmelidir.",
+    "exp": "e-Devlet üzerindeki AFAD hizmeti size en yakın 3 resmi toplanma alanını gösterir. Ayrıca bu portalda da açık kaynak verilerle alanları haritada inceleyip cihazınıza kaydedebilirsiniz."
+  },
+  {
+    "id": "dep-10",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Uzman",
+    "videoId": "RNx01qmksI8",
+    "q": "Enkaz altında hareket alanı kısıtlıysa sesinizi kurtarma ekiplerine duyurmak için neden bağırmak yerine düdük kullanmalı veya sert bir cisme vurmalısınız?",
+    "options": [
+      "Bağırmak ses tellerini hızlıca yorar, yoğun toz yutmaya neden olur ve oksijeni hızla tüketir",
+      "Düdük sadece su altında çalışır",
+      "Bağırmak artçı sarsıntı başlatır",
+      "Sadece gündüz saatlerinde ses duyulur"
+    ],
+    "correct": 0,
+    "hint": "Enerji ve oksijen tasarrufu enkaz altında hayatta kalma süresini doğrudan belirler.",
+    "exp": "Sürekli bağırmak oksijeni tüketir ve beton tozunun akciğerlere dolmasına yol açar. Afet düdüğü veya boru/duvara ritmik vuruşlar çok az enerjiyle uzak mesafelere ulaşır."
+  },
+  {
+    "id": "dep-11",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Artçı depremler sürerken ‘az hasarlı’ veya ‘ağır hasarlı’ olduğu düşünülen bir binaya neden kesinlikle tekrar girilmemelidir?",
+    "options": [
+      "Kapıcı izin vermediği için",
+      "Zayıflamış taşıyıcı kolon ve kirişler daha küçük bir artçı sarsıntıda bile aniden çökebileceği için",
+      "Elektrik faturaları arttığı için",
+      "Sadece gece artçıları tehlikeli olduğu için"
+    ],
+    "correct": 1,
+    "hint": "Ana sarsıntıda çatlamış taşıyıcı sistem, ilk şoktan çok daha küçük bir artçıda tamamen yıkılabilir.",
+    "exp": "Yetkili teknik ekiplerce hasar tespit incelemesi tamamlanıp güvenli onayı verilmeden hasarlı yapılara eşya almak için dahi kesinlikle girilmemelidir."
+  },
+  {
+    "id": "dep-12",
+    "cat": "deprem",
+    "catLabel": "Deprem & Toplanma",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Türkiye’de ambulans, itfaiye, AFAD, polis ve jandarma dahil tüm acil yardım hatları hangi tek numarada birleştirilmiştir?",
+    "options": [
+      "110",
+      "155",
+      "112",
+      "122"
+    ],
+    "correct": 2,
+    "hint": "Avrupa ve Türkiye genelinde tüm acil çağrılar tek bir çatı merkezinden yönlendirilir.",
+    "exp": "110, 155, 156 ve 122 hatları 112 Tek Acil Çağrı Merkezi numarası altında birleştirilmiştir."
+  },
+
+  {
+    "id": "iy-1",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Temel",
+    "videoId": "NAW1-wsKz8A",
+    "q": "İlk yardımın temel uygulamalarını ifade eden ‘KBK’ kısaltmasının doğru açılımı nedir?",
+    "options": [
+      "Kontrol – Bağlama – Kaldırma",
+      "Koruma – Bildirme – Kurtarma",
+      "Kurtarma – Bandaj – Kontrol",
+      "Koruma – Bekleme – Kaldırma"
+    ],
+    "correct": 1,
+    "hint": "Önce olay yeri güvenliğini sağla, sonra 112'ye haber ver, ardından öğrendiğin doğru müdahaleyi yap.",
+    "exp": "İlk yardımda ilk adım Koruma (kendini ve yaralıyı yeni tehlikelerden koruma), ikinci adım Bildirme (112), üçüncü adım ise Kurtarma (bilinçli müdahale)'dır."
+  },
+  {
+    "id": "iy-2",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Temel",
+    "videoId": "NAW1-wsKz8A",
+    "q": "Bilinci açık bir kişide nefes borusu yabancı cisimle tamamen tıkanırsa (nefes alamıyor, konuşamıyor, öksüremiyorsa) hangi hayat kurtarıcı uygulama yapılır?",
+    "options": [
+      "Su içirip sırtüstü yatırmak",
+      "Sırtına 5 vuruş ve ardından karına bası uygulaması (Heimlich Manevrası)",
+      "Ağzına körlemesine parmak sokmak",
+      "Başını geriye yaslayıp beklemek"
+    ],
+    "correct": 1,
+    "hint": "Kişi öksürebiliyorsa kısmi tıkanmadır (dokunulmaz, öksürmeye teşvik edilir); hiç nefes yoksa karına bası gerekir.",
+    "exp": "Tam tıkanıklıkta göbek deliği ile göğüs kemiği arasına yumruk yerleştirilip içe-yukarı doğru güçlü karına bası uygulaması (Heimlich Manevrası) uygulanır."
+  },
+  {
+    "id": "iy-3",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Temel",
+    "videoId": "xNBdP2FajcE",
+    "q": "Yetişkin bir kişide solunum ve dolaşım yoksa uygulanan Temel Yaşam Desteği (Kalp Masajı / Suni Solunum) oranı kaçtır?",
+    "options": [
+      "15 göğüs basısı / 2 suni solunum",
+      "30 göğüs basısı / 2 suni solunum",
+      "5 göğüs basısı / 1 suni solunum",
+      "50 göğüs basısı / 5 suni solunum"
+    ],
+    "correct": 1,
+    "hint": "Dakikada 100-120 bası ritmiyle göğüs kemiğini yaklaşık 5 cm çöktürerek uygulanır.",
+    "exp": "Yetişkinlerde kesintisiz olarak 30 göğüs basısı ve 2 kurtarıcı soluk oranı, 112 ekipleri devralana veya yaşam belirtisi dönene kadar sürdürülür."
+  },
+  {
+    "id": "iy-4",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Temel",
+    "videoId": "etXQqGQWntg",
+    "q": "Dış kanamalarda temiz bir bezle bası yaparken ilk koyduğunuz bez kanla tamamen ıslanırsa ne yapmalısınız?",
+    "options": [
+      "Kanlı bezi çıkarıp yarayı suyla yıkamak",
+      "İlk bezi kaldırmadan üzerine yeni temiz bir bez ekleyip basıya devam etmek",
+      "Yaranın üzerine kahve, tütün veya diş macunu sürmek",
+      "Yarayı açık bırakıp kurumasını beklemek"
+    ],
+    "correct": 1,
+    "hint": "İlk bezi çekerseniz yarada oluşmaya başlamış pıhtı tabakasını koparmış olursunuz.",
+    "exp": "Pıhtılaşmayı bozmamak için kanla ıslanan ilk gazlı bez kesinlikle kaldırılmaz; üstüne ek tampon koyularak basınçlı sargı uygulanır."
+  },
+  {
+    "id": "iy-5",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Orta",
+    "videoId": "etXQqGQWntg",
+    "q": "Turnike (boğucu sargı) uygulaması aşağıdakilerden hangisinde son çare olarak uygulanır?",
+    "options": [
+      "Her parmak kesiğinde",
+      "Uzuv kopması veya doğrudan basıyla durdurulamayan fışkırır tarzda ağır kol/bacak kanamalarında",
+      "Burun kanamalarında",
+      "Küçük sıyrık ve morluklarda"
+    ],
+    "correct": 1,
+    "hint": "Turnike dokuyu kansız bıraktığı için yalnızca hayatı tehdit eden durdurulamaz kanamalarda tek kemikli uzva (pazu veya uyluk) yapılır.",
+    "exp": "Turnike yalnız bası noktalarıyla durmayan çok sayıdaki yaralı triyajı, uzuv kopması veya atardamar kanamalarında geniş bezle uygulanır ve saat mutlaka hastanın üzerine not edilir."
+  },
+  {
+    "id": "iy-6",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Orta",
+    "videoId": "xNBdP2FajcE",
+    "q": "Elektrik akımına kapılmış bir yaralıya müdahalede ilk yapılması gereken hayati kural nedir?",
+    "options": [
+      "Çıplak elle tutup akımdan çekmek",
+      "Önce şalter/sigortadan akımı kesmek; mümkün değilse kuru tahta/plastik gibi iletken olmayan bir cisimle teması ayırmak",
+      "Üzerine su dökmek",
+      "Yaralıya hemen suni solunum başlamak"
+    ],
+    "correct": 1,
+    "hint": "İlk yardımcı kendi güvenliğini sağlamadan (Koruma) yaralıya dokunursa ikinci kurban olur.",
+    "exp": "Akım kesilmeden asla çıplak elle veya ıslak/metal nesneyle dokunulmaz. Akım kesildikten sonra kalp durması riskine karşı solunum kontrolü yapılır."
+  },
+  {
+    "id": "iy-7",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Orta",
+    "videoId": "msIWpKmJwVQ",
+    "q": "Kırık, çıkık veya burkulma şüphesi olan bir uzuvda ilk yardımcının kesinlikle yapmaması gereken davranış hangisidir?",
+    "options": [
+      "Bölgeyi bulunduğu pozisyonda sabitlemek (atellemek)",
+      "Kırığı veya çıkığı yerine oturtmaya / düzeltmeye çalışmak",
+      "Üzerine soğuk uygulama yapmak (burkulmada)",
+      "Takı ve saatleri şişme başlamadan çıkarmak"
+    ],
+    "correct": 1,
+    "hint": "Kemiğin kırık uçları hareket ettirilirse damar ve sinirlere bıçak gibi zarar verebilir.",
+    "exp": "Kırık ve çıkıklar asla düzeltilmeye çalışılmaz; bulunduğu şekliyle bir üst ve bir alt eklemi içine alacak şekilde sabitlenir."
+  },
+  {
+    "id": "iy-8",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Orta",
+    "videoId": "NAW1-wsKz8A",
+    "q": "Bilinci kapalı ancak solunumu ve nabzı normal olan bir yaralıya (omurga yaralanması şüphesi yoksa) hangi pozisyon verilmelidir?",
+    "options": [
+      "Şok pozisyonu",
+      "Koma pozisyonu (Yarı yüzüstü yan yatış)",
+      "Oturur pozisyon",
+      "Ayakları duvara dikme pozisyonu"
+    ],
+    "correct": 1,
+    "hint": "Bu pozisyon dilin geriye düşüp soluk borusunu tıkamasını ve kusma anında boğulmayı engeller.",
+    "exp": "Solunumu olan ancak bilinci kapalı hastalara soluk yolunun açık kalması için Koma Pozisyonu (yarı yüzüstü yan yatış) verilir."
+  },
+  {
+    "id": "iy-9",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Temel",
+    "videoId": "etXQqGQWntg",
+    "q": "Burun kanaması yaşayan bilinci açık bir kişiye ilk yardım olarak hangi pozisyon ve işlem uygulanır?",
+    "options": [
+      "Başını iyice arkaya yaslayıp yatırmak",
+      "Oturtup başını hafifçe öne eğmek ve burun kanatlarına 5–10 dakika parmakla bası yapmak",
+      "Burnuna pamuk veya peçete tıkmak",
+      "Sıcak havlu koymak"
+    ],
+    "correct": 1,
+    "hint": "Başı geriye atmak kanamayı durdurmaz; kanın mideye ve soluk borusuna kaçmasına yol açar.",
+    "exp": "Baş hafif öne eğilir, burun kemik kısmının hemen altındaki yumuşak kanatlar baş ve işaret parmağıyla kesintisiz 5–10 dakika sıkılır; bu sırada ağızdan nefes alınır."
+  },
+  {
+    "id": "iy-10",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Orta",
+    "videoId": "msIWpKmJwVQ",
+    "q": "Sıcak çarpması / haşlanma tipi birinci veya ikinci derece küçük yanıklarda ilk müdahale nasıl olmalıdır?",
+    "options": [
+      "Diş macunu, yoğurt veya salça sürmek",
+      "Yanık bölgeyi en az 15-20 dakika tazyiksiz soğuk/ılık akan su altında tutmak ve su kabarcıklarını patlatmamak",
+      "Doğrudan buz kalıbı koymak",
+      "Yapışmış kıyafetleri çekip koparmak"
+    ],
+    "correct": 1,
+    "hint": "Yoğurt ve diş macunu ısıyı hapseder ve enfeksiyon bulaştırır; akan su ise dokudaki derinleşmeyi durdurur.",
+    "exp": "Yanık bölge 15-20 dakika temiz soğuk akarsuda soğutulur, yüzük/saat şişmeden çıkarılır; su kabarcıkları (bül) kesinlikle patlatılmaz ve yapışmış giysiler koparılmaz."
+  },
+  {
+    "id": "iy-11",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Uzman",
+    "videoId": "msIWpKmJwVQ",
+    "q": "Ağız yoluyla yakıcı madde (çamaşır suyu, tuz ruhu, asit) içen bir kişiye neden KESİNLİKLE kusturma işlemi yapılmaz?",
+    "options": [
+      "Kusarken yakıcı madde yemek borusunu ikinci kez yakıp parçalayacağı için",
+      "Kusmak kalbi durdurduğu için",
+      "Yakıcı maddeler midede zararsız hâle geldiği için",
+      "Sadece çocuklar kusturulur"
+    ],
+    "correct": 0,
+    "hint": "Aşağı inerken hasar veren kimyasal, yukarı çıkarken gırtlak ve yemek borusunu bir kez daha yakar.",
+    "exp": "Asit ve bazik yakıcı kimyasallarla zehirlenmelerde kişi kesinlikle kusturulmaz; bilinci açıksa ağız çalkalatılıp derhal 112 ile hastaneye ulaştırılır."
+  },
+  {
+    "id": "iy-12",
+    "cat": "ilkyardim",
+    "catLabel": "İlk Yardım & CPR",
+    "diff": "Uzman",
+    "videoId": "FxiSkU2YUOE",
+    "q": "Çoklu yaralının olduğu bir afet sahasında ‘START Triyaj’ renk kodlamasında KIRMIZI kart kimlere verilir?",
+    "options": [
+      "Hafif sıyrıklı yürüyebilen yaralılara",
+      "Hayatı hemen tehlikede olan ancak hızlı müdahale ile kurtarılabilecek öncelikli ağır yaralılara",
+      "Yaşam belirtisi tamamen yitirilmiş kişilere",
+      "Sadece refakatçilere"
+    ],
+    "correct": 1,
+    "hint": "Yeşil = Hafif/yürüyebilir, Sarı = Geciktirilebilir, Kırmızı = Acil 1. öncelik, Siyah = Eksitus.",
+    "exp": "Kırmızı kod en acil yaşam kurtarıcı nakil önceliğini gösterir (şiddetli kanama, solunum zorluğu veya şok belirtisi olan ancak müdahale ile yaşayabilecek yaralılar)."
+  },
+
+  {
+    "id": "yan-1",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Temel",
+    "videoId": "Tf3tlg3OreI",
+    "q": "Bir yanma olayının gerçekleşebilmesi için gereken ‘Yangın Üçgeni’ bileşenleri hangileridir?",
+    "options": [
+      "Su + Rüzgâr + Karbondioksit",
+      "Yanıcı Madde + Oksijen + Isı",
+      "Köpük + Kıvılcım + Kül",
+      "Gaz + Elektrik + Cam"
+    ],
+    "correct": 1,
+    "hint": "Yangını söndürmek için bu üç unsurdan herhangi birini ortadan kaldırmak (soğutma, boğma veya yakıtı kesme) yeterlidir.",
+    "exp": "Yanıcı madde, oksijen (%16 ve üzeri) ve tutuşturma ısısı bir araya geldiğinde yanma başlar. Söndürme yöntemleri bu üç ayaktan birini kesmeye dayanır."
+  },
+  {
+    "id": "yan-2",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Temel",
+    "videoId": "Tf3tlg3OreI",
+    "q": "Evde mutfakta kızgın yağ (F sınıfı) tutuştuğunda neden ASLA su dökülmez?",
+    "options": [
+      "Su yağın tadını bozduğu için",
+      "Su kızgın yağın dibine çöküp aniden buharlaşarak dev bir parlama ve alev patlaması (boilover) oluşturduğu için",
+      "Su tencereyi erittiği için",
+      "Su mutfağı ıslattığı için"
+    ],
+    "correct": 1,
+    "hint": "Yağ sudan hafiftir ve kaynama noktası suyun çok üzerindedir.",
+    "exp": "Su 100°C'de buharlaşırken kızgın yağ 300°C'nin üzerindedir; 1 litre su aniden 1700 litre buhara dönüşürken yanan yağ damlacıklarını etrafa alev topu olarak fırlatır. Ocak kapatılıp kapak/yangın battaniyesiyle hava kesilmelidir."
+  },
+  {
+    "id": "yan-3",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Temel",
+    "videoId": "PFTzl0MpGTM",
+    "q": "LPG (mutfak tüpü) ile Doğalgaz kaçakları arasındaki kritik fiziksel fark nedir?",
+    "options": [
+      "LPG havadan ağırdır ve zemine çöker; Doğalgaz havadan hafiftir ve tavanda birikir",
+      "Her ikisi de sadece pencere dışında birikir",
+      "Doğalgaz yere çöker, LPG tavana çıkar",
+      "İkisi de renksiz ve kokusuzdur, çakmakla kontrol edilir"
+    ],
+    "correct": 0,
+    "hint": "Doğalgaz menfezleri tavanın hemen üstünde, LPG depolarının havalandırmaları ise yer hizasında olur.",
+    "exp": "LPG propan/bütan karışımı olduğu için havadan ağırdır ve çukur/bodrum zeminlere çöker. Doğalgaz (metan) havadan hafif olduğu için tavan bölgesinde toplanır."
+  },
+  {
+    "id": "yan-4",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Temel",
+    "videoId": "3lAWsyp3FMM",
+    "q": "Taşınabilir yangın söndürme tüpünü kullanırken doğru yöntem hangi sırayla uygulanır?",
+    "options": [
+      "Rüzgârı karşıya alıp doğrudan dumanın tepesine sıkmak",
+      "Pimi çek – Rüzgârı arkana al – Hortumu alevin dibine doğrult – Tetiğe basıp süpürerek sık",
+      "Tüpü ters çevirip ateşe atmak",
+      "Alevin en yüksek ucuna sıkmak"
+    ],
+    "correct": 1,
+    "hint": "Dış alanda rüzgârı karşına alırsan alev ve söndürme tozu doğrudan yüzüne geri gelir.",
+    "exp": "Doğru teknik (PİMİ ÇEK – DİBİNE TUT – TETİĞE BAS – SÜPÜR) adımlarıdır; rüzgâr arkaya alınmalı ve her zaman çıkış yolu sırtın arkasında bırakılmalıdır."
+  },
+  {
+    "id": "yan-5",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Orta",
+    "videoId": "Tf3tlg3OreI",
+    "q": "Odun, kâğıt, pamuk, plastik ve tekstil gibi katı madde yangınları uluslararası sınıflandırmada hangi sınıftadır?",
+    "options": [
+      "A Sınıfı Yangınlar",
+      "B Sınıfı Yangınlar",
+      "C Sınıfı Yangınlar",
+      "D Sınıfı Yangınlar"
+    ],
+    "correct": 0,
+    "hint": "Katı (A), Sıvı (B), Gaz (C), Metal (D), Pişirme Yağları (F).",
+    "exp": "A sınıfı yanıcı katı madde yangınlarıdır (genellikle köz bırakırlar) ve birincil söndürücüsü su ile soğutma veya ABC tozudur."
+  },
+  {
+    "id": "yan-6",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Orta",
+    "videoId": "PFTzl0MpGTM",
+    "q": "Evde yoğun gaz kokusu aldığınızda neden elektrik lambasını yakmamalı, zile veya telefona basmamalısınız?",
+    "options": [
+      "Elektrik faturaları yükseldiği için",
+      "Elektrik anahtarlarının açma/kapama anındaki mikro kıvılcım bile gaz-hava karışımını patlatmaya yettiği için",
+      "Gaz elektrik kablolarını kestiği için",
+      "Telefon şebekesi gazı artırdığı için"
+    ],
+    "correct": 1,
+    "hint": "Işığı kapatmak bile devre keserken kıvılcım üretir; açık olan lambaya bile dokunulmamalıdır.",
+    "exp": "Anahtar, priz, buzdolabı termostatı ve kapı zili kontak açıp kaparken kıvılcım oluşturur. Gaz kokusu varsa hiçbir düğmeye dokunmadan vana kapatılıp pencereler açılmalı ve bina dışından 187 / 112 aranmalıdır."
+  },
+  {
+    "id": "yan-7",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Orta",
+    "videoId": "3lAWsyp3FMM",
+    "q": "Hassas elektronik sistemlerin, sunucu odalarının ve gerilim altındaki elektrik panolarının söndürülmesinde neden kalıntı bırakmayan CO₂ (Karbondioksit) söndürücü tercih edilir?",
+    "options": [
+      "Sadece soğuk su püskürttüğü için",
+      "Elektriği iletmez, oksijeni boğarak söndürür ve cihazlarda ıslak/toz kalıntı bırakmaz",
+      "Cihazları otomatik tamir ettiği için",
+      "Oksijen ürettiği için"
+    ],
+    "correct": 1,
+    "hint": "CO₂ gazı kapalı alanda solunan oksijeni azaltabileceğinden kullanım sonrası alan havalandırılmalıdır; tüpün namlusu çok soğuduğu için tutma yerinden tutulmalıdır.",
+    "exp": "Karbondioksit gazı iletken değildir ve elektronik devrelere zarar vermez. Ancak kapalı dar alanlarda boğulma riskine karşı kullandıktan hemen sonra dışarı çıkılmalıdır."
+  },
+  {
+    "id": "yan-8",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Orta",
+    "videoId": "rxISrUk2zXM",
+    "q": "Dumanla dolmuş bir koridorda güvenli tahliye için nasıl hareket edilmelidir?",
+    "options": [
+      "Dimdik koşarak en hızlı şekilde",
+      "Temiz ve serin hava zemine yakın olduğu için eğilerek veya emekleyerek duvar kenarından",
+      "Pencereyi açıp geri içeri girerek",
+      "Asansör kapısını zorlayarak"
+    ],
+    "correct": 1,
+    "hint": "Sıcak zehirli gazlar (karbonmonoksit dahil) yükselerek tavanda toplanır.",
+    "exp": "Yangında can kayıplarının büyük çoğunluğu alevlerden değil sıcak ve zehirli duman solumaktan kaynaklanır. Zemine yakın sürünerek ıslak bezle ağzı-burnu kapatıp çıkış aranmalıdır."
+  },
+  {
+    "id": "yan-9",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Uzman",
+    "videoId": "jtbhw0buJRA",
+    "q": "Otel, hastane veya yüksek katlı binalarda ‘Yangın Güvenlik Holü / Yangın Merdiveni’ kapılarının her zaman kapalı (kilitli değil, itildiğinde açılır panik barlı) tutulmasının amacı nedir?",
+    "options": [
+      "Temizlik yapılmasını kolaylaştırmak",
+      "Yangın sırasında zehirli dumanın ve alevin kaçış merdiven bacasına dolmasını engellemek",
+      "Sadece çalışanların kullanması için",
+      "Ses yalıtımı sağlamak"
+    ],
+    "correct": 1,
+    "hint": "Merdiven boşluğu baca etkisi yaparak dumanı üst katlara saniyeler içinde taşır.",
+    "exp": "Yangına dayanıklı duman sızdırmaz kapılar asla takozla açık bırakılmamalı veya zincirle kilitlenmemelidir; merdiven içi tahliye için dumansız korunmalıdır."
+  },
+  {
+    "id": "yan-10",
+    "cat": "yangin",
+    "catLabel": "Yangın & Gaz",
+    "diff": "Uzman",
+    "videoId": "WLp7lRcKpKc",
+    "q": "Kıyafeti tutuşmuş bir kişi panikle koşmaya başlarsa ne olur ve ilk yapılması gereken nedir?",
+    "options": [
+      "Hızlıca koşarak rüzgârla ateşi söndürmek",
+      "Koşmamalı — DUR, YERE YAT ve YUVARLAN hareketiyle alevlerin oksijenle temasını kesmek",
+      "Merdivenden aşağı zıplamak",
+      "Sadece şapkasını çıkarmak"
+    ],
+    "correct": 1,
+    "hint": "Koşmak ateşe bol oksijen pompalayarak alevleri körükler!",
+    "exp": "Kıyafeti yanan kişi asla koşmamalıdır; yüzünü elleriyle koruyarak yere yatmalı ve yuvarlanarak (veya battaniye/palto örtülerek) alevler boğulmalıdır."
+  },
+
+  {
+    "id": "kur-1",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Temel",
+    "videoId": "xUE8g4PbBgk",
+    "q": "Asansörde elektrik kesintisi veya arıza nedeniyle mahsur kaldığınızda yapmanız gereken en doğru hareket nedir?",
+    "options": [
+      "Kapıyı zorla açıp boşluktan aşağı atlamaya çalışmak",
+      "Sakin kalıp acil alarm/iletişim düğmesine basmak ve yetkili kurtarma ekibini beklemek",
+      "Kabinin tavan kapağını kırıp tırmanmak",
+      "İçeride zıplayarak asansörü hareket ettirmek"
+    ],
+    "correct": 1,
+    "hint": "Asansörde ölümlerin neredeyse tamamı kabinin düşmesinden değil, yolcunun kapıyı açıp şafta düşmeye çalışmasından kaynaklanır.",
+    "exp": "Asansör kabinlerinde hava dolaşımı devam eder ve düşmeye karşı paraşüt fren sistemi vardır. Asla kendi başınıza kapıyı zorlayıp çıkmaya çalışmayın; alarm veya 112 ile konum bildirin."
+  },
+  {
+    "id": "kur-2",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Temel",
+    "videoId": "Nhuy-clNnSY",
+    "q": "Metro treninde veya yeraltı istasyonunda elektrik kesildiğinde veya yangın/duman oluştuğunda yolcular nasıl hareket etmelidir?",
+    "options": [
+      "Trenin camını kırıp hemen raylara atlamak",
+      "Tren görevlisi anonslarına uymak, panik yapmadan acil çıkış yeşil yönlendirmelerini izleyip duman yönünün tersine ilerlemek",
+      "İstasyondaki yürüyen merdivenleri ters yönde kullanmak",
+      "Vagonlarda fotoğraf çekmek için beklemek"
+    ],
+    "correct": 1,
+    "hint": "Metro raylarında yüksek voltajlı üçüncü ray veya katener hattı bulunabilir; enerji kesildiğinden emin olunmadan raylara inilmez.",
+    "exp": "Metro ve tünellerde yüksek gerilim riski vardır. Görevlilerin talimatıyla enerji kesildikten sonra acil tahliye yolları ve yeşil çıkış işaretleri takip edilmelidir."
+  },
+  {
+    "id": "kur-3",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Temel",
+    "videoId": "4xO_EVoqcTA",
+    "q": "Afet anında veya yüksekte/dar alanda mahsur kalmış korkmuş bir kedi veya köpeğe yaklaşırken dikkat edilmesi gereken ilk kural nedir?",
+    "options": [
+      "Hızlıca koşup üzerine atlamak",
+      "Kendi el/yüz güvenliğini koruyarak (kalın eldiven/örtü) ani ses ve hareket yapmadan sakinçe güvenli kaçış alanını kapatıp korumaya almak",
+      "Yüksek sesle bağırarak korkutmak",
+      "Sadece yiyecek bırakıp dönmek"
+    ],
+    "correct": 1,
+    "hint": "Korkmuş ve stres altındaki hayvanlar savunma refleksiyle ısırabilir veya panikle daha tehlikeli yere kaçabilir.",
+    "exp": "Hayvan kurtarmada sakin ses tonu, kalın koruyucu eldiven/havlu kullanımı ve kuyu/enkaz gibi teknik noktalarda itfaiye ekiplerinden destek alınması temel güvenlik kuralıdır."
+  },
+  {
+    "id": "kur-4",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Orta",
+    "videoId": "Nhuy-clNnSY",
+    "q": "Karayolu tünelinde önde bir yangın çıktığını ve yoğun dumanın geldiğini gördüğünüzde sürücülerin yapması gereken doğru davranış nedir?",
+    "options": [
+      "Aracın içinde camları kapatıp tünelde beklemek",
+      "Aracı sağa çekip kontağı kapatmak (anahtarı üzerinde bırakıp) ve dumanın aksi yönündeki acil çıkış kapılarına yürümek",
+      "Ters yöne U dönüşü yapıp gaza basmak",
+      "Korna çalarak trafiği zorlamak"
+    ],
+    "correct": 1,
+    "hint": "İtfaiyenin sıkışan araçları çekebilmesi için anahtarların araç içinde bırakılması önerilir.",
+    "exp": "Tünel yangınlarında araçta kalmak karbonmonoksit zehirlenmesine yol açar. Araç sağa çekilip anahtar üzerinde bırakılarak yan duvarlardaki acil yaya çıkış tünellerine geçilmelidir."
+  },
+  {
+    "id": "kur-5",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Orta",
+    "videoId": "vxSgDRXMYWQ",
+    "q": "İş yerlerinde oluşturulan ‘Acil Durum Ekipleri’ mevzuata göre hangi dört ana görev kolundan oluşur?",
+    "options": [
+      "Ulaşım, İkram, Muhasebe, Temizlik",
+      "Söndürme, Kurtarma, Koruma ve İlk Yardım ekipleri",
+      "Güvenlik, Fotoğraf, Nakliye, Satınalma",
+      "Bakım, Çay, Depo, Danışma"
+    ],
+    "correct": 1,
+    "hint": "Her ekip üyesinin yelek rengi, toplanma sorumluluğu ve tatbikat görevi önceden tanımlanır.",
+    "exp": "Acil Durum Ekipleri yönetmeliği uyarınca tesislerde Söndürme, Kurtarma, Koruma ve İlk Yardım ekipleri oluşturulur ve yılda en az bir kez tatbikat yapılır."
+  },
+  {
+    "id": "kur-6",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Uzman",
+    "videoId": "U25hDmFqblY",
+    "q": "Arama kurtarma çalışmalarında ‘sessizlik çağrısı’ (Dinleme) sırasında çevredeki tüm gönüllülerin ve makinelerin neden tamamen durması gerekir?",
+    "options": [
+      "Kamera çekimi yapmak için",
+      "Enkaz altından gelecek çok zayıf nefes, vurma veya inleme seslerini hassas sismik/akustik dinleme cihazlarıyla tespit edebilmek için",
+      "Jeneratör soğuması için",
+      "Sadece fotoğraf çekmek için"
+    ],
+    "correct": 1,
+    "hint": "En ufak bir ayak sesi veya telefon zili bile metrelerce derindeki hayat belirtisini maskeleyebilir.",
+    "exp": "Akustik dinleme anında tek bir gereksiz konuşma, jeneratör veya adım sesi enkaz altındaki canlıya ulaşmayı engelleyebilir; herkes mutlak sessizliğe uymalıdır."
+  },
+  {
+    "id": "kur-7",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Orta",
+    "videoId": "xUE8g4PbBgk",
+    "q": "İki kat arasında kalmış asansörden bina görevlisi kurtarma yaparken ilk kuralı ihlal ederse en sık hangi ölümcül hata gerçekleşir?",
+    "options": [
+      "Elektriği kesmeden kabin kapısını açmak ve yolcunun kabin altındaki boşluğa düşmesine neden olmak",
+      "Işığı kapatmak",
+      "Fazla havalandırma yapmak",
+      "Asansöre çiçek koymak"
+    ],
+    "correct": 0,
+    "hint": "Asansör motor şalteri kilitlenmeden kabin aniden hareket edebilir ve kapı altı boşluk ölümcüldür.",
+    "exp": "Yetkisiz kişiler asansör kurtarmasına müdahale etmemelidir. Makine dairesinden enerji tamamen kesilmeden ve kabin kat seviyesine getirilmeden kapı açılmamalıdır."
+  },
+  {
+    "id": "kur-8",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Uzman",
+    "videoId": "Yb_Pc-x4mqY",
+    "q": "Basınçlı yangın hortumu ve turbo lans ile müdahale sırasında neden ekip çalışması (en az 2–3 itfaiyeci) zorunludur?",
+    "options": [
+      "Hortum yalnızca ağır olduğu için",
+      "Yüksek su basıncı geri tepme kuvveti oluşturup tek kişiyi savurabileceği ve arkadaki güvenliği/hortum beslemesini yönetmek için",
+      "Sadece fotoğraf uyumu için",
+      "Su rengini ayarlamak için"
+    ],
+    "correct": 1,
+    "hint": "Lans ucundaki tepki kuvveti basınçla doğru orantılıdır; lansçının arkasındaki destekçi dengeyi sağlar.",
+    "exp": "Yüksek basınçlı lansı kontrol etmek, hortum kıvrılmalarını önlemek ve alevin ani parlamasına karşı geri çekilmeyi yönetmek koordineli ekip çalışmasıyla mümkündür."
+  },
+  {
+    "id": "kur-9",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Orta",
+    "videoId": "4xO_EVoqcTA",
+    "q": "Kuyu veya mazgala düşmüş bir canlıya müdahalede ilk yardım gönüllüsü neden koruyucu gaz/solunum ölçümü yapılmadan aşağı inmemelidir?",
+    "options": [
+      "Kuyularda oksijen yetersizliği veya zehirli gaz (metan, hidrojen sülfür) birikimi olabileceği için",
+      "Aşağısı sadece karanlık olduğu için",
+      "Sadece kışın sorun çıktığı için",
+      "Hayvan yukarı tırmanacağı için"
+    ],
+    "correct": 0,
+    "hint": "Kapalı ve derin çukurlar renksiz ve öldürücü gazların biriktiği tuzaklardır.",
+    "exp": "Kapalı kuyu ve çukurlarda temiz hava solunum cihazı (THTS) ve gaz detektörü olmadan aşağı inmek, kurtarıcının saniyeler içinde bilincini kaybetmesine neden olur."
+  },
+  {
+    "id": "kur-10",
+    "cat": "kurtarma",
+    "catLabel": "Kentsel & Kurtarma",
+    "diff": "Temel",
+    "videoId": "X4Gu50ggMT0",
+    "q": "Bina tahliyesi sırasında önünüzdeki kişi yavaş yürüyorsa veya tökezlerse arkadakiler ne yapmalıdır?",
+    "options": [
+      "İterek hızlıca geçmeye çalışmak",
+      "Sakinliği koruyup itişmeden akışı sürdürmek, düşen kişiyi hemen kolundan tutup kaldırarak izdihamı önlemek",
+      "Koşup merdivenden atlamak",
+      "Geri dönüp başka koridor aramak"
+    ],
+    "correct": 1,
+    "hint": "Tahliyelerde yaşanan kayıpların büyük kısmı panik ve merdiven izdihamından doğar.",
+    "exp": "Düzenli tahliye koşarak değil hızlı ve kontrollü yürüyerek yapılır; merdivende sağ/tırabzan tarafını tutmak ve itişmeden ilerlemek herkesin dışarı çıkma süresini kısaltır."
+  },
+
+  {
+    "id": "kbr-1",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Ani sel veya taşkın sularıyla kaplanmış bir yola araçla veya yaya olarak girdiğinizde en güvenli karar nedir?",
+    "options": [
+      "‘Yol kısa, hızlıca geçerim’ diyerek suya girmek",
+      "ASLA akıntılı suya girmemek — geri dönmek veya yüksek zemine çıkmak",
+      "Suyun derinliğini ölçmek için yaya yürümek",
+      "Aracın camlarını kapatıp akıntıya bırakmak"
+    ],
+    "correct": 1,
+    "hint": "Yalnızca 15 cm yüksekliğindeki hızlı akan su bir yetişkini devirebilir; 30-60 cm su ise bir otomobili sürükleyebilir!",
+    "exp": "Sel suyunun altı oyulmuş veya rögar kapakları açılmış olabilir. Görülmeyen derinlikteki suya asla araçla veya yürüyerek girilmez; araç su içinde kalırsa terk edilip yüksek yere çıkılır."
+  },
+  {
+    "id": "kbr-2",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Çığ altında kalma tehlikesi anında (kar kütlesi sizi sürüklerken) hayatta kalma şansını artıran kritik hareket nedir?",
+    "options": [
+      "Sırt çantasını sıkıca göğse bastırıp gözleri kapatmak",
+      "Yüzme hareketleriyle kar yüzeyinde kalmaya çalışmak ve durmadan hemen önce bir kolu yüz hizasında tutup nefes cebi açmak",
+      "Derin nefes alıp hiç kıpırdamamak",
+      "Sadece ayakları öne uzatmak"
+    ],
+    "correct": 1,
+    "hint": "Çığ durduğunda kar saniyeler içinde beton gibi sertleşir; ağız önünde küçük bir hava cebi nefes almayı sağlar.",
+    "exp": "Çığ durmadan önce elinizle ağzınızın ve burnunuzun önünde mutlaka nefes cebi oluşturun ve bir elinizi yukarı uzatarak yön belirlemeye çalışın; durduktan sonra bağırarak enerji tüketmeyin."
+  },
+  {
+    "id": "kbr-3",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Orta",
+    "videoId": "U25hDmFqblY",
+    "q": "Afet ve sivil savunma literatüründeki ‘KBRN’ kısaltması hangi dört tehlikeli madde grubunu ifade eder?",
+    "options": [
+      "Kum – Beton – Rüzgâr – Nem",
+      "Kimyasal – Biyolojik – Radyolojik – Nükleer",
+      "Köpük – Barut – Radyo – Nakliye",
+      "Kar – Buz – Rampa – Nehir"
+    ],
+    "correct": 1,
+    "hint": "Sanayi kazaları, zehirli gaz sızıntıları ve radyasyon tehlikeleri bu uzmanlık alanına girer.",
+    "exp": "KBRN; Kimyasal, Biyolojik, Radyolojik ve Nükleer tehlikeli maddeler anlamındadır. Şüpheli gaz/kimyasal bulutu gördüğünüzde rüzgârı yan/arka cepheye alarak uzaklaşılmalıdır."
+  },
+  {
+    "id": "kbr-4",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Temel",
+    "videoId": "U25hDmFqblY",
+    "q": "Kimyasal bir gaz veya toz sızıntısı uyarısı verildiğinde rüzgâr hangi yönde olacak şekilde alandan uzaklaşılmalıdır?",
+    "options": [
+      "Sızıntının gittiği yönün önüne doğru",
+      "Rüzgârı arkaya veya çapraz yana alacak şekilde, sızıntı kaynağının tersi ve yüksek rakımlı yöne doğru",
+      "Sadece bodrum katına inerek",
+      "Pencereleri tamamen açıp bekleyerek"
+    ],
+    "correct": 1,
+    "hint": "Rüzgâr tehlikeli bulutu kendi estiği yöne doğru sürükler.",
+    "exp": "Açık alandaysanız duman/bulut yönüne dik (rüzgâr üstüne doğru) kaçın. Kapalı alandaysanız kapı-pencere ve menfezleri ıslak bez ve bantla yalıtıp resmi anonsları takip edin."
+  },
+  {
+    "id": "kbr-5",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Heyelan (toprak kayması) riskinin arttığını gösteren doğal erken uyarı işaretlerinden biri hangisidir?",
+    "options": [
+      "Havanın güneşli olması",
+      "Yamaçlardaki ağaçların ve elektrik direklerinin eğilmesi, zeminde yeni yarıklar açılması ve çamurlu su sızıntıları",
+      "Kuşların ötmesi",
+      "Yolların kuru kalması"
+    ],
+    "correct": 1,
+    "hint": "Kapı ve pencerelerin aniden sıkışmaya başlaması da zemin kayması belirtisi olabilir.",
+    "exp": "Yoğun yağış veya kar erimesi sonrası eğimli arazide yeni çatlaklar, kapı-pencere sıkışmaları ve eğilen direkler görülürse derhal bölge terk edilip 112/AFAD’a bilgi verilmelidir."
+  },
+  {
+    "id": "kbr-6",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Temel",
+    "videoId": "U25hDmFqblY",
+    "q": "Açık arazide yıldırım ve şiddetli gök gürültülü fırtına yaklaştığında en tehlikeli davranış hangisidir?",
+    "options": [
+      "Kapalı metal gövdeli araç içine sığınmak",
+      "Tek başına duran yüksek bir ağacın altında veya su kenarında beklemek",
+      "Alçak bir noktada ayakları birleştirip çömelmek",
+      "Metal yürüyüş batonlarını kendinizden uzağa bırakmak"
+    ],
+    "correct": 1,
+    "hint": "Yıldırım genellikle çevredeki en yüksek sivri noktayı hedef alır ve ağaç gövdesinden yan atlama yapar.",
+    "exp": "Tek duran ağaç altları, metal çitler, göl/deniz yüzeyi ve yüksek sırtlar yıldırım çarpması için en tehlikeli yerlerdir."
+  },
+  {
+    "id": "kbr-7",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Uzman",
+    "videoId": "U25hDmFqblY",
+    "q": "Doğada kaybolma durumunda hayatta kalma önceliklerini belirleyen ‘3’ler Kuralı’na göre ortalama sınırlar nelerdir?",
+    "options": [
+      "3 saniye susuzluk, 3 dakika yemek, 3 saat uyku",
+      "3 dakika havasızlık, 3 saat aşırı soğuk/sıcak barınaksızlık, 3 gün susuzluk, 3 hafta açlık",
+      "3 saat oksijen, 3 gün uyku, 3 ay su",
+      "Hiçbiri"
+    ],
+    "correct": 1,
+    "hint": "Bu kural doğada ilk olarak neye odaklanmanız gerektiğini (önce nefes, sonra barınma/ısı, sonra su) öğretir.",
+    "exp": "Soğuk veya ıslak koşullarda hipotermi birkaç saat içinde hayati tehlike yaratabilir; bu yüzden doğada barınma ve kuru kalmak, yemek aramaktan çok daha önce gelir."
+  },
+  {
+    "id": "kbr-8",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Orman yangını gördüğünüzde veya duman fark ettiğinizde Türkiye’de hangi numarayı arayarak ihbar etmelisiniz?",
+    "options": [
+      "112 (Acil Çağrı Merkezi — Orman Yangın İhbar dahil)",
+      "186",
+      "153",
+      "182"
+    ],
+    "correct": 0,
+    "hint": "Eski Alo 177 Orman Yangını hattı da dahil tüm acil müdahaleler tek merkezden yönetilir.",
+    "exp": "112 arandığında olay yeri koordinatı ve rüzgâr yönüyle birlikte en yakın orman ve itfaiye ekipleri hızla yönlendirilir."
+  },
+  {
+    "id": "kbr-9",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Uzman",
+    "videoId": "U25hDmFqblY",
+    "q": "Kırda veya ormanda kaybolduğunuzda kurtarma ekiplerinin sizi en hızlı bulabilmesi için genellikle önerilen kural nedir?",
+    "options": [
+      "Hava kararınca sürekli rastgele yönlerde koşmak",
+      "DÜŞÜN – KAL – GÖZLEMLE – PLANLA: Kaybolduğunuzu anladığınız noktada sabit kalıp düdük ve görünür renklerle işaret vermek",
+      "Telefon pilini oyun oynayarak bitirmek",
+      "Ayakkabıları çıkarıp yürümek"
+    ],
+    "correct": 1,
+    "hint": "Hareket etmeye devam etmek arama alanını her saat geometrik olarak büyütür.",
+    "exp": "Son görüldüğünüz noktaya yakın güvenli, açık bir alanda durup (STOP kuralı) parlak renkli kumaş sermek, ayna/fener parlatmak ve düdük çalmak bulunma ihtimalini katlar."
+  },
+  {
+    "id": "kbr-10",
+    "cat": "kbrn-doga",
+    "catLabel": "Sel, Çığ, KBRN & Doğa",
+    "diff": "Orta",
+    "videoId": "x0a9wLB20a8",
+    "q": "Olağanüstü hâl ve sığınak gerektiren durumlarda binalardaki sığınakların temel standart özelliği nasıl olmalıdır?",
+    "options": [
+      "Tavanı camdan yapılmış olmalı",
+      "Depo/çöplük olarak değil; havalandırması, acil çıkışı, temiz suyu ve aydınlatması çalışır durumda korunaklı alan olmalı",
+      "Yalnızca araç parkı olarak kullanılmalı",
+      "Elektrik panosu tam ortasında bulunmalı"
+    ],
+    "correct": 1,
+    "hint": "Sığınakların eşya deposuna çevrilmesi afet anında kullanılamaz hâle gelmesine neden olur.",
+    "exp": "Sığınaklar yönetmeliğe uygun şekilde temiz, havalandırma tesisatı faal ve acil çıkışları açık tutulmalıdır."
+  },
+
+  {
+    "id": "can-1",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet ve acil durum çantasının standart olarak en az kaç saatlik (yardım ekipleri ulaşana dek) temel ihtiyacı karşılaması hedeflenir?",
+    "options": [
+      "6 saat",
+      "24 saat",
+      "72 saat (3 gün)",
+      "6 ay"
+    ],
+    "correct": 2,
+    "hint": "Altın kurtarma ve lojistik kurulum süreci ilk üç günü kapsar.",
+    "exp": "Afet çantası ilk 72 saat (mümkünse 5–7 gün) su, gıda, ısı koruması ve ilaç ihtiyacını karşılayacak şekilde hazırlanmalıdır."
+  },
+  {
+    "id": "can-2",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet çantasındaki su, pil, ilaç ve konserve gıdaların son kullanma tarihleri ne sıklıkla kontrol edilip yenilenmelidir?",
+    "options": [
+      "5 yılda bir",
+      "En az 6 ayda bir (örneğin yaz/kış dönümlerinde)",
+      "Hiçbir zaman bozulmazlar",
+      "Sadece deprem olduktan sonra"
+    ],
+    "correct": 1,
+    "hint": "Su şişeleri güneşte beklememeli, bebek kıyafetleri/bezleri büyüme çağına göre 6 ayda bir güncellenmelidir.",
+    "exp": "Her 6 ayda bir çanta açılıp su, ilaç, pil ve gıda tarihleri yenilenmeli, mevsime uygun yedek kıyafetler değiştirilmelidir."
+  },
+  {
+    "id": "can-3",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet çantasında neden mutlaka bir miktar ‘küçük banknot ve bozuk nakit para’ bulundurulmalıdır?",
+    "options": [
+      "Kâğıt parayı yakıp ateş yakmak için",
+      "Elektrik ve internet kesintisinde bankamatikler ve kartlı ödeme cihazları çalışmayacağı için",
+      "Sadece koleksiyon amacıyla",
+      "Bozuk paralarla pusula yapmak için"
+    ],
+    "correct": 1,
+    "hint": "Büyük banknotların para üstü verilemeyebilir; küçük küpürler çok işe yarar.",
+    "exp": "Enerji ve banka ağları çöktüğünde kartlar geçmez; küçük banknotlar ve bozuk paralar acil ihtiyaç alışverişlerinde hayati kolaylık sağlar."
+  },
+  {
+    "id": "can-4",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet çantası içindeki gıdaları seçerken neden TUZLU kraker, cips ve baharatlı yiyeceklerden kaçınılmalıdır?",
+    "options": [
+      "Paketleri çok ses çıkardığı için",
+      "Tuzlu yiyecekler vücutta susuzluğu hızlandırıp kısıtlı içme suyu stokunu erken tükettiği için",
+      "Soğukta dondukları için",
+      "Radyo sinyalini bozdukları için"
+    ],
+    "correct": 1,
+    "hint": "Kuru meyve, tuzsuz kuruyemiş, tahin-pekmez ve açma halkalı konserveler en verimli tercihlerdir.",
+    "exp": "Tuzlu gıdalar susuzluk hissini artırarak sınırlı su rezervini hızla bitirir. Tuzsuz, yüksek kalorili ve pişirme gerektirmeyen gıdalar seçilmelidir."
+  },
+  {
+    "id": "can-5",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet çantasının ideal konumu evin neresi olmalıdır?",
+    "options": [
+      "Kilitli tavan arası veya balkon dolabının en arkası",
+      "Dış çıkış kapısına yakın, kolay erişilir ve devrilme riski olmayan güvenli bir nokta (+ yatak yanında mini paket)",
+      "Mutfak ocağının hemen üstü",
+      "Bodrum katta kilitli kömürlük"
+    ],
+    "correct": 1,
+    "hint": "Tahliye anında çantayı almak için geri dönmek zorunda kalmamalısınız.",
+    "exp": "Ana afet çantası çıkış kapısına en yakın güvenli noktada, karanlıkta hemen bulunacak şekilde (mümkünse fosforlu şeritli) durmalıdır."
+  },
+  {
+    "id": "can-6",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "El fenerinin içindeki pillerin çantada uzun süre beklerken akıp feneri bozmaması için ne yapılmalıdır?",
+    "options": [
+      "Feneri sürekli açık bırakmak",
+      "Pilleri orijinal kapalı ambalajında çantanın ayrı bir cebinde saklamak veya bir pili ters takmak",
+      "Pilleri buzdolabına koymak",
+      "Pilleri su şişesinin içine atmak"
+    ],
+    "correct": 1,
+    "hint": "Aynı zamanda yanlışlıkla düğmeye basılıp pilin karanlıkta bitmesini de önler.",
+    "exp": "Yedek piller nemden korunarak ayrı kilitli poşette saklanmalı; fenerin içindeki pillerden biri ters yerleştirilerek istenmeyen deşarj ve oksitlenme önlenmelidir."
+  },
+  {
+    "id": "can-7",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Afet çantasındaki kurşun kalem neden tükenmez kaleme göre daha avantajlıdır?",
+    "options": [
+      "Daha ucuz olduğu için",
+      "Islak kâğıtta, aşırı soğukta ve ters yüzeylerde bile mürekkebi donmadan/akmadan yazabildiği için",
+      "Işık saçtığı için",
+      "Daha uzun olduğu için"
+    ],
+    "correct": 1,
+    "hint": "Yağmurda ve soğukta tükenmez kalemler yazmayabilir.",
+    "exp": "Kurşun kalem ve su geçirmez not defteri ıslak ve soğuk afet koşullarında triyaj saati veya aile notu bırakmak için daima çalışır."
+  },
+  {
+    "id": "can-8",
+    "cat": "canta-hazirlik",
+    "catLabel": "Afet Çantası & Plan",
+    "diff": "Uzman",
+    "videoId": "RNx01qmksI8",
+    "q": "Kişisel afet sırt çantasının toplam ağırlığı yetişkin bir birey için en fazla hangi sınırda tutulmalıdır?",
+    "options": [
+      "En az 35 kg",
+      "Taşıyacak kişinin vücut ağırlığının yaklaşık %15–20’sini (genellikle 8–12 kg) aşmamalı",
+      "Ne kadar ağır olursa o kadar iyi",
+      "Sadece 500 gram"
+    ],
+    "correct": 1,
+    "hint": "Aşırı ağır bir çantayla moloz üzerinde ve merdivenlerde dengeli tahliye yapılamaz.",
+    "exp": "İki elde taşıma gerektiren bavul yerine ağırlığı iki omuza bölen sırt çantası kullanılmalı; ağırlık ailenin diğer yetişkinleri arasında paylaştırılmalıdır."
+  },
+
+  {
+    "id": "sis-1",
+    "cat": "canli-acik-veri",
+    "catLabel": "Canlı Veri & Sismoloji",
+    "diff": "Temel",
+    "videoId": "RNx01qmksI8",
+    "q": "Türkiye toprakları ağırlıklı olarak hangi iki büyük aktif fay kuşağı sisteminin etkisi altındadır?",
+    "options": [
+      "San Andreas ve Pasifik Fayları",
+      "Kuzey Anadolu Fay Hattı (KAF) ve Doğu Anadolu Fay Hattı (DAF) (+ Batı Anadolu Grabeni)",
+      "Alpler ve İskandinavya Kalkanı",
+      "Sadece Karadeniz kıyı fayı"
+    ],
+    "correct": 1,
+    "hint": "Anadolu levhası Arap ve Avrasya levhalarının sıkıştırmasıyla batıya doğru hareket etmektedir.",
+    "exp": "Türkiye'deki yıkıcı depremlerin büyük bölümü sağ yanal atımlı KAF, sol yanal atımlı DAF ve Batı Anadolu normal fay sistemleri boyunca meydana gelir."
+  },
+  {
+    "id": "sis-2",
+    "cat": "canli-acik-veri",
+    "catLabel": "Canlı Veri & Sismoloji",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Depremlerde ilk gelen ve genellikle daha hızlı yayılan boyuna sismik dalga türü hangisidir?",
+    "options": [
+      "P Dalgaları (Birincil / Sıkışma Dalgaları)",
+      "S Dalgaları (İkincil / Makaslama Dalgaları)",
+      "Rayleigh Yüzey Dalgaları",
+      "Tsunami Dalgaları"
+    ],
+    "correct": 0,
+    "hint": "Erken uyarı sistemleri bu hızlı dalgayı algılayıp yıkıcı S ve yüzey dalgaları ulaşmadan saniyeler önce sinyal verir.",
+    "exp": "P (Primary) dalgaları saniyede yaklaşık 6 km hızla ilk ulaşan dalgalardır; ardından gelen daha yavaş ama yüksek genlikli S ve yüzey dalgaları asıl hasarı verir."
+  },
+  {
+    "id": "sis-3",
+    "cat": "canli-acik-veri",
+    "catLabel": "Canlı Veri & Sismoloji",
+    "diff": "Orta",
+    "videoId": "RNx01qmksI8",
+    "q": "Türkiye'de resmi deprem gözlem ve acil durum veri yayını yapan iki ana bilimsel/kurumsal kaynak hangileridir?",
+    "options": [
+      "NASA ve ESA",
+      "AFAD Deprem Dairesi ve Boğaziçi Üniversitesi Kandilli Rasathanesi (KRDAE)",
+      "DSİ ve Karayolları",
+      "Sadece Meteoroloji"
+    ],
+    "correct": 1,
+    "hint": "TAGEP TV'nin Deprem & Toplanma sayfası da her iki kaynağı canlı haritada gösterir.",
+    "exp": "AFAD (Afet ve Acil Durum Yönetimi Başkanlığı) ile Boğaziçi Üniversitesi Kandilli Rasathanesi sismik ağları 7/24 ölçüm yapıp açık veri paylaşır."
+  },
+  {
+    "id": "sis-4",
+    "cat": "canli-acik-veri",
+    "catLabel": "Canlı Veri & Sismoloji",
+    "diff": "Uzman",
+    "videoId": "RNx01qmksI8",
+    "q": "Aynı büyüklükteki iki depremden odak derinliği 7 km (sığ) olanın, odak derinliği 60 km (derin) olana kıyasla yüzeydeki etkisi nasıldır?",
+    "options": [
+      "Derin olan her zaman daha yıkıcıdır",
+      "Sığ odaklı (ör. 5–15 km) depremler enerjiyi yüzeye çok daha az zayıflayarak aktardığı için merkez üssünde çok daha şiddetli hissedilir",
+      "İkisinin yüzey etkisi tamamen aynıdır",
+      "Sığ depremler yalnızca denizde olur"
+    ],
+    "correct": 1,
+    "hint": "Türkiye karasındaki depremler çoğunlukla 5–20 km derinlikte sığ odaklı depremlerdir.",
+    "exp": "Depremin büyüklüğü sabit kalsa da odak yüzeye ne kadar yakınsa sarsıntı şiddeti ve yapısal hasar potansiyeli o kadar yüksek olur."
+  }
+]

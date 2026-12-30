@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261231c">
+  <link rel="stylesheet" href="styles.css?v=20261231e">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -83,6 +83,9 @@
       </button>
       <button type="button" class="nav-link" id="nav-acil" onclick="showPage('acil')">
         <i class="fa-solid fa-bullhorn" style="color:#EF4444"></i> Acil SOS &amp; Cep Kartı
+      </button>
+      <button type="button" class="nav-link nav-quiz-cta" id="nav-yarisma" onclick="showPage('yarisma')">
+        <i class="fa-solid fa-trophy" style="color:#F59E0B"></i> Bilgi Yarışması
       </button>
       <button type="button" class="nav-link" id="nav-hakkimizda" onclick="showPage('hakkimizda')">
         <i class="fa-solid fa-shield-heart"></i> Hakkımızda
@@ -198,6 +201,9 @@
           </button>
           <button type="button" class="sec-link" onclick="showPage('acil')" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5">
             <i class="fa-solid fa-bullhorn"></i> Düdük &amp; SOS
+          </button>
+          <button type="button" class="sec-link" onclick="showPage('yarisma')" style="border-color:rgba(245,158,11,0.65);color:#FCD34D">
+            <i class="fa-solid fa-trophy"></i> Büyük Yarışma
           </button>
           <button type="button" class="sec-link" onclick="showPage('rehber')">
             <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg> Afet Çantası
@@ -917,7 +923,231 @@
   </section>
 
   <!-- ========================================================================
-       8. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
+       8. SAYFA: DEVASA TAGEP AFET & İLK YARDIM BİLGİ YARIŞMASI ARENASI
+       ======================================================================== -->
+  <section class="page" id="page-yarisma">
+    <div class="cp-wrap" style="max-width:1260px">
+      <!-- ÜST ARENA BAŞLIĞI VE CANLI İSTATİSTİK -->
+      <div class="quiz-hero-banner">
+        <div style="flex:1;min-width:250px">
+          <div class="cp-eyebrow">✦ TÜM KONULAR • CANLI AÇIK VERİ SORULARI • SERTİFİKA SINAVI</div>
+          <h1 class="cp-h1" style="margin-bottom:6px">TAGEP BÜYÜK AFET &amp; İLK YARDIM BİLGİ YARIŞMASI</h1>
+          <p style="font-size:14px;color:var(--text2);line-height:1.6;max-width:760px">
+            Deprem bilincinden ilk yardıma, yangın söndürmeden KBRN, metro-tünel, afet çantası ve <strong>Kandilli/AFAD canlı açık verilerinden</strong> üretilen anlık sorulara kadar tüm konularda kendinizi sınayın.
+          </p>
+        </div>
+
+        <div class="quiz-top-stats">
+          <div class="quiz-stat-pill">
+            <span>SORU HAVUZU</span>
+            <strong id="quizBankTotalStat">70+ Soru</strong>
+          </div>
+          <div class="quiz-stat-pill">
+            <span>EN YÜKSEK PUAN</span>
+            <strong id="quizBestScoreStat" style="color:var(--gold)">0 Puan</strong>
+          </div>
+          <div class="quiz-stat-pill">
+            <span>GÖNÜLLÜ RÜTBEN</span>
+            <strong id="quizRankStat" style="color:#6EE7B7">Afet Çırağı</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- GÖRÜNÜM 1: YARIŞMA LOBİSİ (KONU, MOD, ZORLUK VE SKOR TABLOSU) -->
+      <div id="quizLobbyView">
+        <div class="cp-card" style="padding:1.25rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <div class="cp-eyebrow" style="margin-bottom:2px">1. ADIM • YARIŞMA KONUSU SEÇİN</div>
+              <h2 style="font-family:var(--fd);font-size:1.45rem;font-weight:800;color:#fff;text-transform:uppercase">HANGİ ALANDA YARIŞMAK İSTERSİNİZ?</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-outline" onclick="injectLiveOpenDataQuizQuestions(true)" style="padding:7px 13px;font-size:12px">
+                <i class="fa-solid fa-satellite-dish" style="color:#38BDF8"></i> Canlı Açık Veri Sorularını Güncelle
+              </button>
+              <a href="quiz-bank.json" download="tagep-afet-bilgi-yarismasi-sorulari.json" class="btn-outline" style="padding:7px 13px;font-size:12px">
+                <i class="fa-solid fa-code"></i> Açık Kaynak Havuzunu İndir (JSON)
+              </a>
+            </div>
+          </div>
+
+          <div class="quiz-cat-grid" id="quizCategoryCardsGrid"></div>
+        </div>
+
+        <div class="quiz-lobby-split">
+          <!-- SOL: OYUN MODU, ZORLUK & BAŞLAT -->
+          <div class="cp-card" style="margin-bottom:0">
+            <div class="cp-eyebrow" style="margin-bottom:2px">2. ADIM • OYUN MODU VE ZORLUK</div>
+            <h2 style="font-family:var(--fd);font-size:1.4rem;font-weight:800;color:#fff;text-transform:uppercase;margin-bottom:12px">YARIŞMA KURALLARINI BELİRLEYİN</h2>
+
+            <div class="quiz-modes-grid" id="quizModeCardsGrid">
+              <button type="button" class="quiz-mode-btn active" data-qmode="marathon" onclick="selectQuizMode('marathon')">
+                <div class="qm-head"><i class="fa-solid fa-bolt" style="color:var(--gold)"></i> Hızlı Maraton</div>
+                <div class="qm-desc">15 Soru · 20 sn/soru · Seri bildikçe x2/x3/x4 puan çarpanı!</div>
+              </button>
+              <button type="button" class="quiz-mode-btn" data-qmode="learning" onclick="selectQuizMode('learning')">
+                <div class="qm-head"><i class="fa-solid fa-book-open" style="color:#38BDF8"></i> Klasik Eğitim Modu</div>
+                <div class="qm-desc">12 Soru · Süre sınırı yok · Her soruda detaylı eğitmen açıklaması.</div>
+              </button>
+              <button type="button" class="quiz-mode-btn" data-qmode="survival" onclick="selectQuizMode('survival')">
+                <div class="qm-head"><i class="fa-solid fa-heart-pulse" style="color:#EF4444"></i> Hayatta Kalma (3 Can)</div>
+                <div class="qm-desc">3 yanlış yapana kadar tüm havuzdan sorular akmaya devam eder!</div>
+              </button>
+              <button type="button" class="quiz-mode-btn" data-qmode="exam" onclick="selectQuizMode('exam')">
+                <div class="qm-head"><i class="fa-solid fa-award" style="color:#10B981"></i> Sertifika Sınavı (20 Soru)</div>
+                <div class="qm-desc">20 kapsamlı soru sonunda %70+ başarıya özel TAGEP Başarı Belgesi!</div>
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 16px">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap" id="quizDiffFilterRow">
+                <span style="font-family:var(--fm);font-size:11px;color:var(--sky);margin-right:4px">Zorluk:</span>
+                <button type="button" class="cat-filter-pill active" data-qdiff="all" onclick="selectQuizDifficulty('all')">Karışık</button>
+                <button type="button" class="cat-filter-pill" data-qdiff="Temel" onclick="selectQuizDifficulty('Temel')">Temel</button>
+                <button type="button" class="cat-filter-pill" data-qdiff="Orta" onclick="selectQuizDifficulty('Orta')">Orta</button>
+                <button type="button" class="cat-filter-pill" data-qdiff="Uzman" onclick="selectQuizDifficulty('Uzman')">Uzman</button>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sky-light);cursor:pointer">
+                <input type="checkbox" id="quizSoundToggle" checked> Yarışma Sesleri Açık
+              </label>
+            </div>
+
+            <button type="button" class="btn-gold" onclick="startBigQuizSession()" style="width:100%;padding:14px 20px;font-size:16px">
+              <i class="fa-solid fa-play"></i> BÜYÜK BİLGİ YARIŞMASINI BAŞLAT
+            </button>
+          </div>
+
+          <!-- SAĞ: KİŞİSEL REKORLAR VE SON YARIŞMA GEÇMİŞİ -->
+          <div class="cp-card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="cp-eyebrow" style="margin-bottom:2px">✦ GÖNÜLLÜ PERFORMANS DEFTERİ</div>
+              <h2 style="font-family:var(--fd);font-size:1.4rem;font-weight:800;color:#fff;text-transform:uppercase;margin-bottom:10px">SON SKORLARINIZ &amp; BAŞARI</h2>
+              <div id="quizLeaderboardMount" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)">
+              İpucu: Yarışma esnasında klavyeden <strong>1, 2, 3, 4</strong> tuşlarıyla hızlıca şık seçebilir, <strong>Enter</strong> ile sonraki soruya geçebilirsiniz.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GÖRÜNÜM 2: AKTİF YARIŞMA SAHNESİ -->
+      <div id="quizArenaStage" style="display:none">
+        <div class="cp-card quiz-arena-card">
+          <!-- ÜST HUD -->
+          <div class="quiz-hud-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tag primary" id="qaProgressPill">SORU 1 / 15</span>
+              <span class="tag" id="qaCategoryPill">Deprem</span>
+              <span class="tag gold" id="qaDiffPill">Temel</span>
+              <span class="tag" id="qaLivesPill" style="display:none">❤️❤️❤️</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="quiz-streak-pill" id="qaStreakPill">🔥 Seri x1</span>
+              <span class="quiz-score-pill" id="qaScorePill">0 Puan</span>
+              <button type="button" class="btn-outline" onclick="exitQuizToLobby()" style="padding:5px 10px;font-size:11.5px">Çıkış</button>
+            </div>
+          </div>
+
+          <!-- ZAMANLAYICI ÇUBUĞU -->
+          <div id="qaTimerRow" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-family:var(--fm);font-size:11px;color:var(--sky-light);margin-bottom:4px">
+              <span>KALAN SÜRE</span>
+              <span id="qaTimerText">20 sn</span>
+            </div>
+            <div class="live-progress-bar" style="height:8px">
+              <div class="live-progress-fill" id="qaTimerFill" style="width:100%"></div>
+            </div>
+          </div>
+
+          <!-- JOKER HAKLARI -->
+          <div class="quiz-jokers-row">
+            <button type="button" class="quiz-joker-btn" id="joker5050" onclick="useQuizJoker('fifty')">
+              <i class="fa-solid fa-scissors"></i> %50 İki Şıkkı Ele
+            </button>
+            <button type="button" class="quiz-joker-btn" id="jokerTime" onclick="useQuizJoker('time')">
+              <i class="fa-solid fa-hourglass-half"></i> +15 Sn Ek Süre
+            </button>
+            <button type="button" class="quiz-joker-btn" id="jokerHint" onclick="useQuizJoker('hint')">
+              <i class="fa-solid fa-lightbulb"></i> Eğitmen İpucu
+            </button>
+          </div>
+
+          <!-- SORU METNİ & İPUCU -->
+          <div class="quiz-question-box">
+            <h2 class="quiz-question-text" id="qaQuestionText">Soru yükleniyor...</h2>
+            <div id="qaHintBox" class="quiz-hint-box" style="display:none"></div>
+          </div>
+
+          <!-- 4 ŞIK SEÇENEKLERİ -->
+          <div class="quiz-options-grid" id="qaOptionsGrid"></div>
+
+          <!-- CEVAP SONRASI DETAYLI EĞİTMEN AÇIKLAMASI & VİDEO BUTONU -->
+          <div id="qaExplanationPanel" class="quiz-exp-panel" style="display:none">
+            <div id="qaExpStatusLine" style="font-family:var(--fd);font-size:1.25rem;font-weight:800;margin-bottom:4px"></div>
+            <p id="qaExpText" style="font-size:13.5px;color:var(--sky-light);line-height:1.58;margin-bottom:10px"></p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn-outline" id="qaWatchRelatedBtn" onclick="openRelatedQuizVideo()" style="padding:8px 14px;font-size:12.5px">
+                <i class="fa-solid fa-circle-play" style="color:#38BDF8"></i> İlgili TAGEP Eğitimini İzle
+              </button>
+              <button type="button" class="btn-gold" id="qaNextBtn" onclick="advanceQuizQuestion()" style="padding:9px 20px;font-size:14px">
+                Sonraki Soru <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GÖRÜNÜM 3: SONUÇ EKRANI & SERTİFİKA OLUŞTURUCU -->
+      <div id="quizResultView" style="display:none">
+        <div class="cp-card" style="padding:1.6rem">
+          <div style="text-align:center;max-width:700px;margin:0 auto 1.4rem">
+            <div class="cp-eyebrow">✦ YARIŞMA TAMAMLANDI</div>
+            <h2 class="cp-h1" id="qrHeadline" style="margin-bottom:6px">TEBRİKLER!</h2>
+            <p id="qrSummarySub" style="font-size:14.5px;color:var(--text2)"></p>
+          </div>
+
+          <div class="quiz-result-metrics" id="qrMetricsGrid"></div>
+
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:1.3rem 0 1.8rem">
+            <button type="button" class="btn-gold" onclick="startBigQuizSession()">
+              <i class="fa-solid fa-rotate-right"></i> Aynı Modda Tekrar Yarış
+            </button>
+            <button type="button" class="btn-primary" id="qrRetryWrongBtn" onclick="startWrongReviewSession()" style="display:none">
+              <i class="fa-solid fa-wrench"></i> Yanlış Yaptığım Soruları Tekrar Çöz
+            </button>
+            <button type="button" class="btn-outline" onclick="exitQuizToLobby()">
+              <i class="fa-solid fa-list"></i> Konu ve Mod Seçimine Dön
+            </button>
+          </div>
+
+          <!-- TAGEP BİLİNÇLİ AFET GÖNÜLLÜSÜ BAŞARI BELGESİ (PNG İNDİR) -->
+          <div class="wallet-builder-grid" style="border-top:1px solid var(--border);padding-top:1.4rem">
+            <div>
+              <div class="cp-eyebrow" style="margin-bottom:3px">✦ KİŞİSELLEŞTİRİLMİŞ GÖNÜLLÜ BELGESİ</div>
+              <h3 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">TAGEP BAŞARI KARTINIZI İNDİRİN</h3>
+              <p style="font-size:13px;color:var(--text2);margin-bottom:12px">
+                Adınızı yazarak bu yarışmadan kazandığınız rütbe ve puanla kendi <strong>TAGEP Bilgi Yarışması Başarı Kartınızı</strong> görsel (PNG) olarak indirip paylaşabilirsiniz.
+              </p>
+              <div class="cp-field">
+                <label for="qrCertNameInput">Belgede Görünecek Adınız ve Soyadınız</label>
+                <input type="text" id="qrCertNameInput" placeholder="Örn: Zeynep Demir" oninput="renderQuizCertificateCanvas()">
+              </div>
+              <button type="button" class="btn-primary" onclick="downloadQuizCertificatePng()">
+                <i class="fa-solid fa-award"></i> Başarı Kartını İndir (PNG)
+              </button>
+            </div>
+            <div>
+              <canvas id="quizCertificateCanvas" width="900" height="560" style="width:100%;max-width:460px;border-radius:14px;border:1.5px solid var(--border2);box-shadow:0 16px 40px rgba(0,0,0,0.7);display:block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       9. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
        ======================================================================== -->
   <section class="page" id="page-hakkimizda">
     <div class="cp-wrap">
@@ -1289,6 +1519,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=20261231c"></script>
+  <script src="app.js?v=20261231d"></script>
 </body>
 </html>

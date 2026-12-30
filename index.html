@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>TAGEP TV • Türkiye Afet Gönüllüleri Eğitim Platformu | 7/24 Afet &amp; İlk Yardım Yayın Portalı</title>
+  <meta name="description" content="TAGEP — Türkiye Afet Gönüllüleri Eğitim Platformu resmi dijital yayın ve video eğitim portalı. 7/24 kesintisiz afet bilinci, ilk yardım, yangın güvenliği, tahliye tatbikatları ve arama kurtarma eğitimleri.">
+  <meta name="theme-color" content="#03254A">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ÜST SİNEMATİK NAVİGASYON BARI -->
+  <nav class="top-nav" aria-label="Ana Menü">
+    <div class="nav-brand" onclick="showPage('home')" title="TAGEP TV Ana Sayfa">
+      <div class="nav-logo-ring">
+        <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu Logosu">
+      </div>
+      <div class="nav-brand-titles">
+        <div class="nav-brand-top">
+          <span class="nav-brand-code">TAGEP</span>
+          <span class="nav-tv-chip">7/24 TV</span>
+        </div>
+        <span class="nav-brand-sub">Türkiye Afet Gönüllüleri Eğitim Platformu</span>
+      </div>
+    </div>
+
+    <div class="nav-links" role="tablist">
+      <button type="button" class="nav-link active" id="nav-home" onclick="showPage('home')">
+        <i class="fa-solid fa-tower-broadcast"></i> Canlı Yayın
+      </button>
+      <button type="button" class="nav-link" id="nav-seriler" onclick="showPage('seriler')">
+        <i class="fa-solid fa-layer-group"></i> Eğitim Serileri
+      </button>
+      <button type="button" class="nav-link" id="nav-tatbikatlar" onclick="showPage('tatbikatlar')">
+        <i class="fa-solid fa-fire-extinguisher"></i> Saha &amp; Tatbikat
+      </button>
+      <button type="button" class="nav-link" id="nav-schedule" onclick="showPage('schedule')">
+        <i class="fa-regular fa-clock"></i> Yayın Akışı
+      </button>
+      <button type="button" class="nav-link" id="nav-rehber" onclick="showPage('rehber')">
+        <i class="fa-solid fa-kit-medical"></i> Afet Çantası
+      </button>
+      <button type="button" class="nav-link" id="nav-hakkimizda" onclick="showPage('hakkimizda')">
+        <i class="fa-solid fa-shield-heart"></i> Hakkımızda
+      </button>
+      <button type="button" class="nav-link nav-volunteer-cta" id="nav-gonullu" onclick="showPage('gonullu')">
+        <i class="fa-solid fa-hand-holding-heart"></i> Gönüllü Ol
+      </button>
+      <button type="button" class="nav-link" id="nav-hukuki" onclick="showPage('hukuki')">
+        <i class="fa-solid fa-scale-balanced"></i> KVKK &amp; Gizlilik
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <div class="live-pill" onclick="syncToLiveBroadcast()" title="Canlı Yayın Kuşağına Dön">
+        <span class="live-dot"></span>
+        <span id="livePillLabel">YAYINDA</span>
+      </div>
+      <div class="nav-clock" id="navClock">00:00:00</div>
+      <button type="button" class="btn-nav-icon" onclick="openPrivacySettingsModal()" title="KVKK &amp; Çerez Gizlilik Tercihleri" aria-label="KVKK ve Gizlilik Tercihleri">
+        <i class="fa-solid fa-user-shield"></i>
+        <span class="hide-on-mobile hide-on-compact-nav">Gizlilik</span>
+      </button>
+      <a href="https://utrucce.github.io/afed-dersleri/" target="_blank" rel="noopener noreferrer" class="btn-live-class" title="TAGEP Canlı Ders Sınıfına Katıl">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span>Canlı Ders</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       1. SAYFA: ANA SAYFA & 7/24 KESİNTİSİZ EĞİTİM YAYINI + KATEGORİ RAFLARI
+       ======================================================================== -->
+  <main class="page active" id="page-home">
+    <section class="hero-broadcast-shell">
+      <div class="hero-broadcast-grid">
+        <!-- SOL: 16:9 CANLI KUŞAK OYNATICISI -->
+        <div class="player-wrap">
+          <div class="player-video-frame" id="mainHeroStage">
+            <div class="player-top-badges">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                <span class="ctrl-pill live-badge-overlay" id="heroBroadcastModeBadge">
+                  <span class="live-dot" style="background:#fff"></span> 7/24 EĞİTİM YAYINI
+                </span>
+                <span class="ctrl-pill" id="heroCategoryBadge">Afet Bilinci</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px">
+                <button type="button" class="ctrl-pill" onclick="syncToLiveBroadcast()" title="Gerçek Zamanlı 24 Saatlik Yayın Akışına Senkronla">
+                  <i class="fa-solid fa-rotate"></i> Canlı Akışa Senkronla
+                </button>
+                <a id="heroYoutubeDirectLink" href="https://www.youtube.com/@ismetmacit7776" target="_blank" rel="noopener noreferrer" class="ctrl-pill" title="YouTube Kanalında Aç">
+                  <i class="fa-brands fa-youtube" style="color:#ff4d4d"></i> Kanal
+                </a>
+              </div>
+            </div>
+
+            <div id="heroPlayerMount" class="yt-embed-mount"></div>
+          </div>
+
+          <!-- OYNATICI ALT BİLGİ ŞERİDİ -->
+          <div class="player-info-bar">
+            <div class="now-meta-left">
+              <div class="now-label">
+                <span id="heroNowEyebrow">● ŞU AN YAYINDA</span>
+                <span class="slot-pill" id="heroInstructorBadge">İsmet MACİT Eğitim Arşivi</span>
+              </div>
+              <h1 class="film-title" id="heroVideoTitle">Yayın Kuşağı Hazırlanıyor...</h1>
+              <div class="film-tags" id="heroVideoTags"></div>
+            </div>
+
+            <div class="now-actions-right">
+              <div class="live-progress-wrap">
+                <div class="live-progress-bar">
+                  <div class="live-progress-fill" id="heroProgressFill"></div>
+                </div>
+                <div class="live-time-text" id="heroProgressTime">00:00 / 00:00</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="sec-link" onclick="shareActiveHeroVideo()" title="Eğitimi WhatsApp veya Bağlantı ile Paylaş">
+                  <i class="fa-solid fa-share-nodes"></i> Paylaş
+                </button>
+                <button type="button" class="sec-link" onclick="playNextInBroadcast()">
+                  Sonraki Eğitim <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <button type="button" class="sec-link" onclick="showPage('schedule')">
+                  24 Saatlik Akış <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAĞ: SIRADAKİ YAYINLAR KUYRUĞU -->
+        <aside class="hero-side-queue" aria-label="Yayın Kuyruğu">
+          <div class="side-queue-head">
+            <div class="side-queue-title">
+              <i class="fa-solid fa-list-ul" style="color:var(--sky-light)"></i>
+              <span>Yayın Kuşağı &amp; Sıradakiler</span>
+            </div>
+            <span class="tag primary" id="totalVideosCountPill">26 Video</span>
+          </div>
+          <div class="side-queue-list" id="heroUpNextList"></div>
+          <div class="side-queue-foot">
+            <span style="font-family:var(--fm);font-size:10.5px;color:var(--sky)">Kaynak: @ismetmacit7776</span>
+            <a href="https://www.youtube.com/@ismetmacit7776?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="sec-link" style="border-color:rgba(245,158,11,0.55);color:#FCD34D">
+              <i class="fa-brands fa-youtube"></i> Abone Ol
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HAYAT KURTARAN ACİL DURUM BİLGİ KUŞAĞI -->
+    <section class="emergency-ticker-bar" aria-label="Acil Durum Rehberi">
+      <div class="emergency-ticker-inner">
+        <div class="em-chip-group">
+          <span class="em-pill"><i class="fa-solid fa-phone-volume" style="color:#EF4444"></i> Tek Acil Çağrı: <strong>112</strong></span>
+          <span class="em-pill"><i class="fa-solid fa-house-crack" style="color:#F59E0B"></i> Deprem Anında: <strong>ÇÖK • KAPAN • TUTUN</strong></span>
+          <span class="em-pill"><i class="fa-solid fa-heart-pulse" style="color:#10B981"></i> Temel Yaşam Desteği: <strong>30 Bası / 2 Solunum</strong></span>
+        </div>
+        <button type="button" class="sec-link" onclick="showPage('rehber')">
+          <i class="fa-solid fa-clipboard-check"></i> Afet Çantası Kontrolü →
+        </button>
+      </div>
+    </section>
+
+    <!-- ARAMA, FİLTRE VE EĞİTİM VİDEO RAFLARI -->
+    <div class="home-shelves-wrap">
+      <div class="filter-search-bar">
+        <div class="cat-pills-row" id="homeCategoryFilterRow">
+          <button type="button" class="cat-filter-pill active" data-cat="all" onclick="filterHomeCatalog('all')">Tümü</button>
+          <button type="button" class="cat-filter-pill" data-cat="ilkyardim" onclick="filterHomeCatalog('ilkyardim')">İlk Yardım Eğitimleri</button>
+          <button type="button" class="cat-filter-pill" data-cat="yangin" onclick="filterHomeCatalog('yangin')">Yangın &amp; LPG Güvenliği</button>
+          <button type="button" class="cat-filter-pill" data-cat="arama-kurtarma" onclick="filterHomeCatalog('arama-kurtarma')">Afet, Metro, Asansör &amp; Kurtarma</button>
+          <button type="button" class="cat-filter-pill" data-cat="roportaj" onclick="filterHomeCatalog('roportaj')">TV Yayınları &amp; Söyleşiler</button>
+          <button type="button" class="cat-filter-pill" data-cat="tatbikat" onclick="filterHomeCatalog('tatbikat')">Saha Tatbikatları</button>
+        </div>
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="catalogSearchInput" placeholder="Eğitim, konu veya eğitmen ara..." oninput="handleCatalogSearch(this.value)">
+        </div>
+      </div>
+
+      <!-- ARAMA / FİLTRE SONUÇ RAFI (FİLTRE AKTİFKEN GÖRÜNÜR) -->
+      <section id="filteredResultsSection" style="display:none">
+        <div class="shelf-head">
+          <div>
+            <div class="shelf-sub">SEÇİLİ KATEGORİ &amp; ARAMA SONUÇLARI</div>
+            <h2 class="shelf-title" id="filteredResultsTitle"><i class="fa-solid fa-filter" style="color:var(--primary2)"></i> Eğitimler</h2>
+          </div>
+          <button type="button" class="sec-link" onclick="filterHomeCatalog('all')">Filtreyi Temizle ✕</button>
+        </div>
+        <div class="shelf-row" id="filteredResultsGrid"></div>
+      </section>
+
+      <!-- VARSAYILAN KATEGORİ RAFLARI -->
+      <div id="defaultHomeShelves" style="display:flex;flex-direction:column;gap:2.4rem">
+        <!-- RAF 1: AFETLERDE İLK YARDIM AKADEMİSİ -->
+        <section>
+          <div class="shelf-head">
+            <div>
+              <div class="shelf-sub">HAYAT KURTARAN MÜDAHALE SERİSİ</div>
+              <h2 class="shelf-title"><i class="fa-solid fa-kit-medical" style="color:#10B981"></i> İlk Yardım &amp; Acil Sağlık Eğitimleri</h2>
+            </div>
+            <button type="button" class="sec-link" onclick="openSeriesInHub('ilkyardim')">Seriyi Aç →</button>
+          </div>
+          <div class="shelf-row" id="shelfIlkyardim"></div>
+        </section>
+
+        <!-- RAF 2: KENTSEL AFET, METRO, ASANSÖR & ARAMA KURTARMA -->
+        <section>
+          <div class="shelf-head">
+            <div>
+              <div class="shelf-sub">KRİZ YÖNETİMİ VE TEKNİK KURTARMA</div>
+              <h2 class="shelf-title"><i class="fa-solid fa-helmet-safety" style="color:var(--gold)"></i> Afet Yönetimi, Metro, Asansör &amp; Kurtarma</h2>
+            </div>
+            <button type="button" class="sec-link" onclick="openSeriesInHub('arama-kurtarma')">Seriyi Aç →</button>
+          </div>
+          <div class="shelf-row" id="shelfKurtarma"></div>
+        </section>
+
+        <!-- RAF 3: YANGIN GÜVENLİĞİ, LPG & DOĞALGAZ TEHLİKELERİ -->
+        <section>
+          <div class="shelf-head">
+            <div>
+              <div class="shelf-sub">İTFAİYECİLİK VE YANGINA BİLİNÇLİ MÜDAHALE</div>
+              <h2 class="shelf-title"><i class="fa-solid fa-fire-flame-curved" style="color:#EF4444"></i> Yangın Türleri, LPG/Doğalgaz &amp; Müdahale</h2>
+            </div>
+            <button type="button" class="sec-link" onclick="openSeriesInHub('yangin')">Seriyi Aç →</button>
+          </div>
+          <div class="shelf-row" id="shelfYangin"></div>
+        </section>
+
+        <!-- RAF 4: DİKEY SAHA TATBİKATLARI & KISA UYGULAMALAR (9:16 SHORTS) -->
+        <section>
+          <div class="shelf-head">
+            <div>
+              <div class="shelf-sub">9:16 DİKEY SAHA UYGULAMALARI &amp; KISA EĞİTİMLER</div>
+              <h2 class="shelf-title"><i class="fa-solid fa-bolt" style="color:var(--sky-light)"></i> Saha Tatbikatları &amp; Kısa Kesitler</h2>
+            </div>
+            <button type="button" class="sec-link" onclick="showPage('tatbikatlar')">Tüm Tatbikatlar →</button>
+          </div>
+          <div class="shorts-row" id="shelfShorts"></div>
+        </section>
+
+        <!-- RAF 5: TV YAYINLARI, SIĞINAK & AFET RÖPORTAJLARI -->
+        <section>
+          <div class="shelf-head">
+            <div>
+              <div class="shelf-sub">BASIN, TELEVİZYON VE UZMAN DEĞERLENDİRMELERİ</div>
+              <h2 class="shelf-title"><i class="fa-solid fa-tv" style="color:var(--primary2)"></i> Haber 24 Canlı Yayınları &amp; Röportajlar</h2>
+            </div>
+            <button type="button" class="sec-link" onclick="openSeriesInHub('roportaj')">Seriyi Aç →</button>
+          </div>
+          <div class="shelf-row" id="shelfRoportaj"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       2. SAYFA: EĞİTİM SERİLERİ (TVARZ 3D COVERFLOW AFİŞ VİTRİNİ + BÖLÜM OYNATICI)
+       ======================================================================== -->
+  <section class="page" id="page-seriler">
+    <div class="hub-wrap">
+      <div class="diziler-head">
+        <div class="cp-eyebrow">✦ TAGEP AKADEMİ MÜFREDATI</div>
+        <h1 class="cp-h1" style="margin-bottom:4px">EĞİTİM SERİLERİ</h1>
+        <p style="font-size:13.5px;color:var(--text2)">Afişleri sağa/sola kaydırarak eğitim programını seçin ve tüm bölümleri sırasıyla ücretsiz izleyin.</p>
+      </div>
+
+      <!-- 3D COVERFLOW SHOWCASE -->
+      <div class="cf-showcase" id="seriesShowcase">
+        <div class="cf-ambient"></div>
+        <div class="cf-stage" id="seriesPickerGrid"></div>
+        <div class="cf-stage-arc"></div>
+        <button type="button" class="cf-arrow prev" onclick="stepSeriesCarousel(-1)" aria-label="Önceki Seri">‹</button>
+        <button type="button" class="cf-arrow next" onclick="stepSeriesCarousel(1)" aria-label="Sonraki Seri">›</button>
+        <div class="cf-dots" id="seriesDots"></div>
+      </div>
+
+      <!-- SEÇİLİ SERİ DETAYI VE BÖLÜM OYNATICISI -->
+      <div id="selectedSeriesView">
+        <div class="pd-hero">
+          <div>
+            <div class="cp-eyebrow" id="srHeroEyebrow">SERİ 01</div>
+            <h2 class="pd-title" id="srHeroTitle">—</h2>
+            <p class="pd-sub" id="srHeroSub">—</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag green"><i class="fa-solid fa-unlock"></i> %100 ÜCRETSİZ GÖNÜLLÜ EĞİTİMİ</span>
+            <span class="tag primary" id="srEpisodeCountBadge">0 Bölüm</span>
+          </div>
+        </div>
+
+        <div class="sr-split-layout">
+          <div class="sr-player-col">
+            <div class="pd-stage" id="srStageMount"></div>
+            <div class="pd-now-bar">
+              <div class="pd-now-meta">
+                <div style="font-family:var(--fm);font-size:10px;color:var(--gold);letter-spacing:0.14em;text-transform:uppercase" id="srNowCode">BÖLÜM 1</div>
+                <div style="font-family:var(--fd);font-size:1.35rem;font-weight:700;color:#fff" id="srNowTitle">—</div>
+                <div style="font-size:12.5px;color:var(--text2);margin-top:4px" id="srNowDesc"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn-outline" onclick="shareSeriesActiveEpisode()">
+                  <i class="fa-solid fa-share-nodes"></i> Paylaş
+                </button>
+                <a id="srYoutubeBtn" href="https://www.youtube.com/@ismetmacit7776" target="_blank" rel="noopener noreferrer" class="btn-outline">
+                  <i class="fa-brands fa-youtube" style="color:#ff4d4d"></i> YouTube'da İzle
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="sr-episodes-col">
+            <div class="pd-ep-heading">
+              <span>SERİ BÖLÜMLERİ</span>
+              <span style="font-family:var(--fm);font-size:10.5px;color:var(--sky)" id="srListTotalLabel">0 Video</span>
+            </div>
+            <div class="pd-grid" id="srEpisodesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. SAYFA: SAHA UYGULAMALARI & TATBİKAT VİDEOLARI
+       ======================================================================== -->
+  <section class="page" id="page-tatbikatlar">
+    <div class="hub-wrap">
+      <div class="pd-hero">
+        <div>
+          <div class="cp-eyebrow">✦ GERÇEK SAHA DENEYİMİ &amp; UYGULAMALI TATBİKATLAR</div>
+          <h1 class="cp-h1" style="margin-bottom:4px">SAHA TATBİKATLARI &amp; KISA EĞİTİMLER</h1>
+          <p class="pd-sub">İtfaiye, tahliye, CO₂ ile yangın söndürme, kurum/okul tatbikatları ve acil durum ekiplerinin saha eğitim kesitleri.</p>
+        </div>
+        <a href="https://www.youtube.com/@ismetmacit7776/shorts" target="_blank" rel="noopener noreferrer" class="btn-primary">
+          <i class="fa-brands fa-youtube"></i> Tüm Shorts Arşivi
+        </a>
+      </div>
+
+      <div class="shorts-row" id="drillsFullGrid" style="margin-bottom:2.2rem"></div>
+
+      <div class="shelf-head">
+        <div>
+          <div class="shelf-sub">KAPSAMLI SAHA VE TATBİKAT KAYITLARI</div>
+          <h2 class="shelf-title"><i class="fa-solid fa-fire-extinguisher" style="color:var(--gold)"></i> Uygulamalı Saha Eğitimleri</h2>
+        </div>
+      </div>
+      <div class="shelf-row" id="drillsLongGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. SAYFA: 24 SAATLİK YAYIN AKIŞI
+       ======================================================================== -->
+  <section class="page" id="page-schedule">
+    <div class="sched-wrap">
+      <div class="sched-header">
+        <div>
+          <div class="cp-eyebrow">✦ KESİNTİSİZ AFET BİLİNCİ TELEVİZYONU</div>
+          <h1 class="cp-h1" style="margin-bottom:2px">24 SAATLİK YAYIN AKIŞI</h1>
+          <p style="font-size:13.5px;color:var(--text2)">Günün her saatinde döngüsel olarak yayınlanan ilk yardım, yangın ve afet eğitim kuşakları. İstediğiniz programa tıklayarak hemen izleyebilirsiniz.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" onclick="showPage('home'); syncToLiveBroadcast();">
+            <i class="fa-solid fa-play"></i> Şu An Yayında Olanı Aç
+          </button>
+          <button type="button" class="btn-outline" onclick="renderScheduleTimeline()">
+            <i class="fa-solid fa-rotate-right"></i> Akışı Güncelle
+          </button>
+        </div>
+      </div>
+
+      <div class="sched-stats-bar">
+        <div class="sched-stat">
+          <div class="sched-stat-lbl">Toplam Eğitim İçeriği</div>
+          <div class="sched-stat-val" id="schedStatCount">26 Eğitim</div>
+        </div>
+        <div class="sched-stat">
+          <div class="sched-stat-lbl">Arşiv Süresi</div>
+          <div class="sched-stat-val" style="color:var(--gold)" id="schedStatDuration">8+ Saat</div>
+        </div>
+        <div class="sched-stat">
+          <div class="sched-stat-lbl">Yayın Modeli</div>
+          <div class="sched-stat-val" style="color:var(--green)">%100 Ücretsiz</div>
+        </div>
+        <div class="sched-stat">
+          <div class="sched-stat-lbl">Yayın Döngüsü</div>
+          <div class="sched-stat-val" style="color:var(--sky-light)">7/24 Kesintisiz</div>
+        </div>
+      </div>
+
+      <div class="sched-timeline" id="schedTimelineList"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. SAYFA: İNTERAKTİF AFET VE ACİL DURUM ÇANTASI REHBERİ (EKSTRA ÖZELLİK)
+       ======================================================================== -->
+  <section class="page" id="page-rehber">
+    <div class="cp-wrap">
+      <div class="cp-eyebrow">✦ HAYAT KURTARAN HAZIRLIK REHBERİ</div>
+      <h1 class="cp-h1">AFET VE ACİL DURUM ÇANTASI KONTROL LİSTESİ</h1>
+      <p style="font-size:14.5px;color:var(--text2);max-width:780px;line-height:1.65;margin-bottom:1.2rem">
+        Afet sonrası ilk <strong>72 saat</strong> boyunca yardım ekipleri ulaşana kadar temel ihtiyaçlarınızı karşılayacak afet çantanızı hazırlayın. İşaretlediğiniz maddeler yalnızca sizin cihazınızda güvenle saklanır.
+      </p>
+
+      <div class="cp-card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <div style="font-family:var(--fm);font-size:11px;color:var(--sky);margin-bottom:6px">HAZIRLIK TAMAMLANMA ORANI</div>
+          <div class="live-progress-bar" style="height:10px;width:100%">
+            <div class="live-progress-fill" id="kitProgressBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-family:var(--fd);font-size:1.8rem;font-weight:800;color:var(--gold)" id="kitProgressLabel">%0</span>
+          <button type="button" class="btn-outline" onclick="resetEmergencyKitChecklist()">Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="checklist-grid" id="emergencyKitGrid"></div>
+
+      <!-- HIZLI AFET BİLİNCİ ÖZ DEĞERLENDİRME TESTİ -->
+      <div style="margin-top:2.6rem">
+        <div class="cp-eyebrow">✦ KENDİNİ TEST ET • 5 HAYATİ SORU</div>
+        <h2 class="cp-h1" style="font-size:clamp(1.55rem,3vw,2.1rem);margin-bottom:0.6rem">HIZLI AFET &amp; İLK YARDIM BİLGİ TESTİ</h2>
+        <p style="font-size:13.8px;color:var(--text2);margin-bottom:1.1rem">
+          Afet ve acil durum anlarında doğru bildiğiniz refleksleri 1 dakikada sınayın.
+        </p>
+        <div id="selfQuizContainer" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
+       ======================================================================== -->
+  <section class="page" id="page-hakkimizda">
+    <div class="cp-wrap">
+      <div class="cp-eyebrow">✦ BİZ KİMİZ? • GÖNÜLLÜLÜK VE TOPLUMSAL DAYANIŞMA</div>
+      <h1 class="cp-h1">HAKKIMIZDA VE AMAÇLARIMIZ</h1>
+
+      <div class="about-hero-card">
+        <div class="about-hero-logo">
+          <img src="tagep-logo-hd.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu">
+        </div>
+        <div style="flex:1;min-width:250px">
+          <div class="tag gold" style="display:inline-block;margin-bottom:8px">TAMAMEN GÖNÜLLÜ &amp; ÜCRETSİZ EĞİTİM HAREKETİ</div>
+          <h2 style="font-family:var(--fd);font-size:1.85rem;font-weight:800;text-transform:uppercase;margin-bottom:6px">
+            TAGEP • Türkiye Afet Gönüllüleri Eğitim Platformu
+          </h2>
+          <p style="font-size:14.5px;color:var(--sky-light);line-height:1.68">
+            TAGEP; deprem, yangın, sel, teknik kazalar ve acil sağlık durumları karşısında toplumun her kesimini bilinçlendirmek amacıyla bir araya gelmiş <strong>tamamen gönüllü eğitmenler, afet yönetimi uzmanları, itfaiyeciler ve ilk yardım gönüllülerinden</strong> oluşan bağımsız bir toplumsal farkındalık ve eğitim platformudur.
+          </p>
+        </div>
+      </div>
+
+      <div class="mission-pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-ico"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <h3>%100 Gönüllülük Esası</h3>
+          <p>Hiçbir ticari kazanç veya ücret beklentisi olmaksızın, bilgiyi herkes için erişilebilir kılarak toplumsal dayanışmayı büyütüyoruz.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h3>Bilimsel &amp; Uygulamalı Eğitim</h3>
+          <p>Uzman eğitmenlerimiz ve İsmet Macit rehberliğindeki saha tecrübesiyle doğru bilinen yanlışları düzeltiyor, uygulanabilir beceriler kazandırıyoruz.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico"><i class="fa-solid fa-users-gear"></i></div>
+          <h3>Mahalleden Kuruma Hazırlık</h3>
+          <p>Bireylerden ailelere, okullardan iş yerlerine ve sivil toplum gönüllülerine kadar her ölçekte afet müdahale kapasitesini güçlendiriyoruz.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico"><i class="fa-solid fa-bolt-lightning"></i></div>
+          <h3>Altın Dakikalarda Doğru Refleks</h3>
+          <p>Afet anındaki ilk dakikalarda panik yerine doğru ilk yardım, güvenli tahliye ve yangın müdahalesiyle hayat kurtarmayı hedefliyoruz.</p>
+        </div>
+      </div>
+
+      <div class="about-section">
+        <h2><i class="fa-solid fa-bullseye"></i> Temel Amaçlarımız</h2>
+        <ul>
+          <li><strong>Afet Öncesi Hazırlık Kültürünü Yaygınlaştırmak:</strong> Afet kapıyı çalmadan önce risk tespiti, yapısal olmayan tehlikelerin sabitlenmesi, aile afet planı ve acil durum çantası hazırlığını her haneye ulaştırmak.</li>
+          <li><strong>Hayat Kurtaran İlk Yardım Bilinci Oluşturmak:</strong> Kanamalar, kırık-çıkık-burkulmalar, elektrik çarpması, kalp krizi, temel yaşam desteği (CPR) ve zehirlenmelerde doğru ilk müdahale bilgisini sade ve anlaşılır videolarla öğretmek.</li>
+          <li><strong>Yangın, LPG ve Doğalgaz Tehlikelerine Karşı Korumak:</strong> Evlerde, sanayide ve açık alanlarda yangın sınıflarını tanıtmak; doğru söndürücü (CO₂, KKT, köpük) kullanımı ve gaz kaçaklarında güvenli hareket tarzını kazandırmak.</li>
+          <li><strong>Kentsel Alan, Metro, Tünel ve Asansör Güvenliği:</strong> Günlük yaşamda sık karşılaşılan asansör kalmaları, metro/tünel acil durumları ve bina tahliyelerinde güvenli davranış modellerini öğretmek.</li>
+          <li><strong>Can Dostlarımızı Unutmamak:</strong> Afet ve acil durumlarda yalnızca insanları değil, yardıma muhtaç hayvanları da güvenli tekniklerle kurtarma bilincini geliştirmek.</li>
+          <li><strong>Canlı ve Dijital Eğitim Köprüsü Kurmak:</strong> 7/24 açık video eğitim arşivimiz ile canlı interaktif ders portalımızı birleştirerek Türkiye'nin dört bir yanındaki gönüllülere ulaşmak.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h2><i class="fa-solid fa-book-open-reader"></i> Platformumuzdaki Eğitim İçerikleri</h2>
+        <p>TAGEP TV yayın kuşağında ve arşivimizde yer alan tüm videolar, <strong>İsmet MACİT</strong> resmi YouTube eğitim kanalındaki doğrulanmış ders ve saha kayıtlarından oluşmaktadır:</p>
+        <ul>
+          <li><strong>İlk Yardım Eğitim Serisi (Eğitmen: Ayşe Sude Yazıcı):</strong> İlkyardım Genel Bilgilendirme, Afetlerde İlkyardım, Kanamalar ve Yaralanmalar, Elektrik Çarpması &amp; Kalp Krizi, Kırık-Çıkık-Burkulma ve Zehirlenme Bilinçlendirme Eğitimleri.</li>
+          <li><strong>Yangın Güvenliği ve İtfaiyecilik Serisi:</strong> Yangın ve Türleri, Yangına Bilinçli ve Etkili Müdahalenin Önemi, Yangın Yerindeki Tehlikeler (LPG ve Doğalgaz), CO₂ ile Gaz ve Sıvı Yangınları Söndürme, Ekip Çalışması.</li>
+          <li><strong>Kentsel Teknik Güvenlik &amp; Arama Kurtarma:</strong> Metro ve Tünel Olayları Bilinçlendirme Eğitimi, Asansör Bilinçlendirme Eğitimi, Hayvan Kurtarma Eğitimi, Kentsel ve Doğada Arama Kurtarma &amp; KBRN Temel İtfaiye Eğitimi.</li>
+          <li><strong>Saha Tatbikatları &amp; Kamuoyu Söyleşileri:</strong> Teknopark Gebze ve İstanbul İtfaiyesi Okul Tahliye Tatbikatları, Sığınak Güvenliği ve Afet Yönetimi TV Programları.</li>
+        </ul>
+      </div>
+
+      <div class="about-section" style="text-align:center;background:linear-gradient(135deg,rgba(0,116,200,0.22),rgba(245,158,11,0.12));border-color:rgba(245,158,11,0.45)">
+        <h2 style="justify-content:center">Bilinçli Bir Toplum İçin Sen de Aramıza Katıl!</h2>
+        <p style="max-width:660px;margin:0 auto 1.25rem">
+          “Yangına su değil, önce bilinç lazım!” Afetlere karşı daha dirençli bir Türkiye inşa etmek için eğitimlerimizi izleyebilir, çevrenizle paylaşabilir ve TAGEP gönüllüsü olabilirsiniz.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn-gold" onclick="showPage('gonullu')">
+            <i class="fa-solid fa-hand-holding-heart"></i> Gönüllü Başvurusu Yap
+          </button>
+          <a href="https://utrucce.github.io/afed-dersleri/" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <i class="fa-solid fa-chalkboard-user"></i> Canlı Ders Portalına Git
+          </a>
+          <button type="button" class="btn-outline" onclick="showPage('hukuki')">
+            <i class="fa-solid fa-scale-balanced"></i> KVKK &amp; Gizlilik İlkeleri
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. SAYFA: GÖNÜLLÜ OL & EĞİTİM TALEBİ
+       ======================================================================== -->
+  <section class="page" id="page-gonullu">
+    <div class="cp-wrap" style="max-width:860px">
+      <div class="cp-eyebrow">✦ TAGEP GÖNÜLLÜ AĞI</div>
+      <h1 class="cp-h1">GÖNÜLLÜ OL / EĞİTİM TALEP ET</h1>
+      <p style="font-size:14.5px;color:var(--text2);line-height:1.65;margin-bottom:1.4rem">
+        Afet gönüllüsü olarak eğitimlerimize katılmak, okulunuzda/kurumunuzda bilinçlendirme semineri talep etmek veya gönüllü eğitmen ağımıza destek vermek için aşağıdaki formu doldurabilirsiniz.
+      </p>
+
+      <form class="cp-card" id="volunteerForm" onsubmit="handleVolunteerSubmit(event)">
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="volName">Adınız ve Soyadınız *</label>
+            <input type="text" id="volName" required maxlength="90" placeholder="Örn: Ahmet Yılmaz">
+          </div>
+          <div class="cp-field">
+            <label for="volCity">İl / İlçe *</label>
+            <input type="text" id="volCity" required maxlength="80" placeholder="Örn: İstanbul / Kadıköy">
+          </div>
+        </div>
+
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="volEmail">E-Posta Adresiniz *</label>
+            <input type="email" id="volEmail" required maxlength="110" placeholder="ornek@eposta.com">
+          </div>
+          <div class="cp-field">
+            <label for="volRole">Katılım Amacınız *</label>
+            <select id="volRole" required>
+              <option value="Afet Gönüllüsü Olmak İstiyorum">Afet Gönüllüsü Olmak İstiyorum</option>
+              <option value="Canlı Eğitimlere Katılmak İstiyorum">Canlı Eğitimlere Katılmak İstiyorum</option>
+              <option value="Okul / Kurum Tatbikat & Seminer Talebi">Okul / Kurum Tatbikat &amp; Seminer Talebi</option>
+              <option value="Gönüllü Eğitmen / İçerik Desteği">Gönüllü Eğitmen / İçerik Desteği</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cp-field">
+          <label for="volNotes">Mesajınız / Uzmanlık veya Eğitim Talebi Detayı</label>
+          <textarea id="volNotes" placeholder="Varsa ilk yardım sertifikanız, arama-kurtarma deneyiminiz veya talep ettiğiniz eğitim başlığını belirtebilirsiniz..."></textarea>
+        </div>
+
+        <label class="chk-item" style="margin-bottom:14px">
+          <input type="checkbox" id="volKvkkCheck" required>
+          <span style="font-size:13px;color:var(--text2);line-height:1.55">
+            <strong>6698 Sayılı KVKK Aydınlatma Metni</strong>'ni okudum. Gönüllü iletişim bilgilerimin yalnızca TAGEP eğitim ve gönüllülük koordinasyonu kapsamında işlenmesini onaylıyorum.
+          </span>
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <button type="button" class="btn-outline" onclick="showPage('hukuki')">
+            <i class="fa-solid fa-file-shield"></i> KVKK Metnini İncele
+          </button>
+          <button type="submit" class="btn-gold">
+            <i class="fa-solid fa-paper-plane"></i> Başvuruyu Hazırla &amp; Gönder
+          </button>
+        </div>
+        <div id="volSubmitFeedback" style="display:none;margin-top:14px;padding:12px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);color:#A7F3D0;font-size:13.5px"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       8. SAYFA: KVKK, GİZLİLİK POLİTİKASI VE ÇEREZ KONTROL MERKEZİ
+       ======================================================================== -->
+  <section class="page" id="page-hukuki">
+    <div class="cp-wrap">
+      <div class="cp-eyebrow">✦ 6698 SAYILI KVKK UYUMLULUĞU VE VERİ GÜVENLİĞİ</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem">
+        <h1 class="cp-h1" style="margin-bottom:0">KVKK, GİZLİLİK VE ÇEREZ KONTROLÜ</h1>
+        <button type="button" class="btn-primary" onclick="openPrivacySettingsModal()">
+          <i class="fa-solid fa-sliders"></i> Gizlilik Tercihlerimi Yönet
+        </button>
+      </div>
+
+      <div class="legal-layout">
+        <div class="legal-nav" id="legalTabsNav">
+          <button type="button" class="legal-tab active" data-doc="kvkk" onclick="selectLegalDocument('kvkk')">1. KVKK Aydınlatma Metni</button>
+          <button type="button" class="legal-tab" data-doc="gizlilik" onclick="selectLegalDocument('gizlilik')">2. Gizlilik ve Veri Güvenliği</button>
+          <button type="button" class="legal-tab" data-doc="cerez" onclick="selectLegalDocument('cerez')">3. Çerez &amp; YouTube Politikası</button>
+          <button type="button" class="legal-tab" data-doc="kullanim" onclick="selectLegalDocument('kullanim')">4. Eğitim &amp; Tıbbi Uyarı Beyanı</button>
+          <button type="button" class="legal-tab" data-doc="basvuru" onclick="selectLegalDocument('basvuru')">5. KVKK Veri Sahibi Hakları</button>
+        </div>
+
+        <div class="cp-card legal-body" id="legalDocumentBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALT BİLGİ (FOOTER) -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="nav-logo-ring" style="width:38px;height:38px">
+          <img src="tagep-logo.png" alt="TAGEP">
+        </div>
+        <div>
+          <div style="font-family:var(--fd);font-size:1.1rem;font-weight:800;letter-spacing:0.06em;color:#fff">
+            TAGEP • TÜRKİYE AFET GÖNÜLLÜLERİ EĞİTİM PLATFORMU
+          </div>
+          <div style="font-family:var(--fm);font-size:10.5px;color:var(--text3)">
+            © 2026 TAGEP TV · Gönüllü Afet Bilinci ve İlk Yardım Yayın Portalı · YouTube: @ismetmacit7776
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <button type="button" onclick="showPage('home')">Canlı Yayın</button>
+        <button type="button" onclick="showPage('seriler')">Eğitim Serileri</button>
+        <button type="button" onclick="showPage('schedule')">Yayın Akışı</button>
+        <button type="button" onclick="showPage('rehber')">Afet Çantası</button>
+        <button type="button" onclick="showPage('hakkimizda')">Hakkımızda</button>
+        <button type="button" onclick="showPage('gonullu')" style="color:var(--gold);font-weight:600">Gönüllü Ol</button>
+        <button type="button" onclick="showPage('hukuki')">KVKK Aydınlatma</button>
+        <button type="button" onclick="openPrivacySettingsModal()" style="color:var(--sky-light)">Çerez Ayarları</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TELEFON SÜRÜMÜ: YÜZEN ALT UYGULAMA DOCK MENÜSÜ -->
+  <div class="mobile-bottom-dock" role="navigation" aria-label="Mobil Hızlı Menü">
+    <button type="button" class="mob-dock-btn active" id="mdock-home" onclick="showPage('home')">
+      <i class="fa-solid fa-tower-broadcast"></i>
+      <span>Canlı</span>
+    </button>
+    <button type="button" class="mob-dock-btn" id="mdock-seriler" onclick="showPage('seriler')">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Seriler</span>
+    </button>
+    <button type="button" class="mob-dock-btn" id="mdock-tatbikatlar" onclick="showPage('tatbikatlar')">
+      <i class="fa-solid fa-fire-extinguisher"></i>
+      <span>Tatbikat</span>
+    </button>
+    <button type="button" class="mob-dock-btn" id="mdock-schedule" onclick="showPage('schedule')">
+      <i class="fa-regular fa-clock"></i>
+      <span>Akış</span>
+    </button>
+    <button type="button" class="mob-dock-btn" id="mdock-hakkimizda" onclick="showPage('hakkimizda')">
+      <i class="fa-solid fa-shield-heart"></i>
+      <span>TAGEP</span>
+    </button>
+  </div>
+
+  <!-- SİNEMA VİDEO OYNATICI MODALI (KARTLARA & SHORTS'A TIKLANDIĞINDA AÇILIR) -->
+  <div class="modal-bg" id="videoCinemaModal" role="dialog" aria-modal="true" aria-labelledby="modalVideoTitle" onclick="if(event.target===this) closeVideoModal()">
+    <div class="modal-card modal-video-card">
+      <button type="button" class="modal-x" onclick="closeVideoModal()" aria-label="Kapat">✕</button>
+      <div style="padding:0.25rem 2.4rem 0.75rem 0.25rem">
+        <div style="font-family:var(--fm);font-size:10px;color:var(--gold);letter-spacing:0.14em;text-transform:uppercase" id="modalVideoCat">EĞİTİM VİDEOSU</div>
+        <h3 style="font-family:var(--fd);font-size:1.45rem;font-weight:800;color:#fff" id="modalVideoTitle">—</h3>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--border2)" id="modalPlayerMount"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:0.85rem">
+        <p style="font-size:12.5px;color:var(--text2);flex:1;min-width:200px" id="modalVideoDesc"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-outline" onclick="shareModalActiveVideo()">
+            <i class="fa-solid fa-share-nodes"></i> Paylaş
+          </button>
+          <button type="button" class="btn-outline" onclick="watchModalVideoOnMainStage()">
+            <i class="fa-solid fa-tv"></i> Ana Ekrana Al
+          </button>
+          <a id="modalYoutubeExtLink" href="https://www.youtube.com/@ismetmacit7776" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:10px 16px;font-size:13px">
+            <i class="fa-brands fa-youtube"></i> YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KVKK & ÇEREZ GİZLİLİK KONTROL MODALI -->
+  <div class="modal-bg" id="privacyControlModal" role="dialog" aria-modal="true" aria-label="Gizlilik ve Çerez Kontrolleri" onclick="if(event.target===this) closePrivacySettingsModal()">
+    <div class="modal-card">
+      <button type="button" class="modal-x" onclick="closePrivacySettingsModal()" aria-label="Kapat">✕</button>
+      <div class="cp-eyebrow">✦ 6698 SAYILI KVKK &amp; GİZLİLİK MERKEZİ</div>
+      <h3 style="font-family:var(--fd);font-size:1.7rem;font-weight:800;text-transform:uppercase;margin-bottom:8px">Gizlilik ve Çerez Kontrolleri</h3>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem">
+        TAGEP TV, hiçbir ticari reklam takipçisi veya üçüncü taraf veri satışı kullanmaz. Eğitim videoları gizliliği artırılmış <code>youtube-nocookie.com</code> altyapısıyla sunulur. Tercihlerinizi dilediğiniz an buradan değiştirebilir veya yerel verilerinizi sıfırlayabilirsiniz.
+      </p>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#fff">Zorunlu Teknik &amp; Güvenlik Saklaması</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">KVKK onay tercihinizin ve sayfa güvenliğinin çalışması için zorunludur. Kişisel kimlik verisi içermez.</div>
+        </div>
+        <input type="checkbox" checked disabled title="Zorunlu">
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#fff">YouTube Eğitim Video Oynatıcısı (youtube-nocookie)</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">İsmet MACİT YouTube kanalındaki eğitim videolarının site içinde oynatılmasını sağlar. Kapatırsanız videolar yalnızca siz tıkladığınızda açılır.</div>
+        </div>
+        <input type="checkbox" id="prefYoutubeEmbed" checked>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#fff">Kişisel Eğitim &amp; Afet Çantası İlerleme Hafızası</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">Afet çantası kontrol listenizin tarayıcınızda (yalnızca kendi cihazınızda) hatırlanmasını sağlar.</div>
+        </div>
+        <input type="checkbox" id="prefFunctionalStorage" checked>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:1.1rem">
+        <button type="button" class="btn-primary" style="flex:1" onclick="savePrivacyPreferencesFromModal()">
+          <i class="fa-solid fa-check"></i> Tercihlerimi Kaydet
+        </button>
+        <button type="button" class="btn-outline" onclick="acceptAllPrivacyConsent()">
+          Tümünü Kabul Et
+        </button>
+        <button type="button" class="btn-outline" style="border-color:rgba(239,68,68,0.5);color:#FCA5A5" onclick="wipeAllLocalUserData()">
+          <i class="fa-solid fa-trash-can"></i> Verilerimi Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- İLK ZİYARET KVKK & GİZLİLİK ONAY ŞERİDİ -->
+  <div class="kvkk-cookie-bar" id="kvkkConsentBanner" role="region" aria-label="KVKK ve Gizlilik Bildirimi">
+    <div style="flex:1;min-width:240px">
+      <div style="font-family:var(--fd);font-size:1.12rem;font-weight:800;color:#fff;letter-spacing:0.04em;margin-bottom:3px">
+        <i class="fa-solid fa-shield-halved" style="color:var(--sky-light)"></i> KVKK &amp; GİZLİLİK KONTROLÜ
+      </div>
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.5">
+        6698 sayılı KVKK kapsamında platformumuzda ticari takip çerezi kullanılmaz; eğitim videoları gizlilik korumalı <strong>YouTube (nocookie)</strong> üzerinden yayınlanır. <button type="button" onclick="showPage('hukuki')" style="background:none;border:none;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:600">Aydınlatma Metni</button>
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-outline" style="padding:9px 14px;font-size:12.5px" onclick="rejectOptionalPrivacyConsent()">
+        Sadece Zorunlu
+      </button>
+      <button type="button" class="btn-outline" style="padding:9px 14px;font-size:12.5px" onclick="openPrivacySettingsModal()">
+        Tercihleri Yönet
+      </button>
+      <button type="button" class="btn-primary" style="padding:9px 18px;font-size:12.5px" onclick="acceptAllPrivacyConsent()">
+        Kabul Et &amp; İzle
+      </button>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST -->
+  <div class="tagep-toast" id="tagepToast">
+    <i class="fa-solid fa-circle-info" style="color:var(--gold)"></i>
+    <span id="tagepToastText">Bildirim</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

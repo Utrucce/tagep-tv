@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261231g">
+  <link rel="stylesheet" href="styles.css?v=20261231h">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -86,6 +86,9 @@
       </button>
       <button type="button" class="nav-link nav-quiz-cta" id="nav-yarisma" onclick="showPage('yarisma')">
         <i class="fa-solid fa-trophy" style="color:#F59E0B"></i> Bilgi Yarışması
+      </button>
+      <button type="button" class="nav-link nav-game-cta" id="nav-oyunlar" onclick="showPage('oyunlar')">
+        <i class="fa-solid fa-gamepad" style="color:#6EE7B7"></i> Üç Boyutlu Oyunlar
       </button>
       <button type="button" class="nav-link" id="nav-hakkimizda" onclick="showPage('hakkimizda')">
         <i class="fa-solid fa-shield-heart"></i> Hakkımızda
@@ -204,6 +207,9 @@
           </button>
           <button type="button" class="sec-link" onclick="showPage('yarisma')" style="border-color:rgba(245,158,11,0.65);color:#FCD34D">
             <i class="fa-solid fa-trophy"></i> Büyük Yarışma
+          </button>
+          <button type="button" class="sec-link" onclick="showPage('oyunlar')" style="border-color:rgba(16,185,129,0.65);color:#6EE7B7">
+            <i class="fa-solid fa-gamepad"></i> Üç Boyutlu Oyunlar
           </button>
           <button type="button" class="sec-link" onclick="showPage('rehber')">
             <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg> Afet Çantası
@@ -1152,7 +1158,58 @@
   </section>
 
   <!-- ========================================================================
-       9. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
+       9. SAYFA: BLENDER ÜÇ BOYUTLU AFET EĞİTİM OYUNLARI (DÜŞÜK TELEFON UYUMLU)
+       ======================================================================== -->
+  <section class="page" id="page-oyunlar">
+    <div class="cp-wrap" style="max-width:1260px">
+      <div class="quiz-hero-banner" style="margin-bottom:1.1rem">
+        <div style="flex:1;min-width:250px">
+          <div class="cp-eyebrow">✦ BLENDER İLE TASARLANMIŞ HAFİF ÜÇ BOYUTLU SİMÜLASYONLAR</div>
+          <h1 class="cp-h1" style="margin-bottom:6px">ÜÇ BOYUTLU AFET VE İLK YARDIM OYUNLARI</h1>
+          <p style="font-size:13.8px;color:var(--text2);line-height:1.6;max-width:780px">
+            Düşük donanımlı telefonlarda bile akıcı çalışacak şekilde düşük poligonlu (az üçgenli) ve hafif bellekli olarak <strong>Blender</strong> ile modellenmiş 4 uygulamalı Türkçe eğitim oyunu.
+          </p>
+        </div>
+        <label class="kit-toggle-pill" style="background:rgba(2,14,30,0.88);border-color:rgba(16,185,129,0.55)">
+          <input type="checkbox" id="gameLowPowerToggle" onchange="TAGEP_GAMES.toggleLowPowerMode(this.checked)">
+          <span><i class="fa-solid fa-microchip" style="color:#6EE7B7"></i> Düşük Telefon / Tasarruf Modu</span>
+        </label>
+      </div>
+
+      <!-- 4 OYUN SEÇİCİ KART -->
+      <div class="games-selector-grid" id="gamesSelectorGrid"></div>
+
+      <!-- AKTİF ÜÇ BOYUTLU OYUN SAHNESİ -->
+      <div class="cp-card game-stage-card" style="padding:1.1rem 1.25rem;margin-top:1.15rem">
+        <div class="game-hud-bar">
+          <div>
+            <div style="font-family:var(--fm);font-size:10px;color:var(--gold);letter-spacing:0.1em">AKTİF GÖREV</div>
+            <h2 style="font-family:var(--fd);font-size:1.45rem;font-weight:800;color:#fff" id="gameActiveTitle">60 Saniyede Çanta &amp; Tahliye</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="tag gold" id="gameScorePill">0 Puan</span>
+            <span class="tag primary" id="gameTimerPill">60 sn</span>
+            <button type="button" class="btn-outline" onclick="TAGEP_GAMES.restartActive()" style="padding:6px 12px;font-size:12px">
+              <i class="fa-solid fa-rotate-right"></i> Yeniden Başlat
+            </button>
+          </div>
+        </div>
+
+        <div class="game-mission-banner" id="gameMissionBanner">Görev yükleniyor...</div>
+
+        <div class="game-canvas-frame">
+          <div id="gameCanvasMount" style="width:100%;height:100%"></div>
+        </div>
+
+        <div id="gameResultBanner" class="saved-assembly-banner" style="display:none;margin-top:12px"></div>
+
+        <div class="game-controls-dock" id="gameActionControls"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       10. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
        ======================================================================== -->
   <section class="page" id="page-hakkimizda">
     <div class="cp-wrap">
@@ -1524,6 +1581,9 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=20261231g"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js?v=20261231h"></script>
+  <script src="games.js?v=20261231h"></script>
+  <script src="app.js?v=20261231h"></script>
 </body>
 </html>

@@ -1210,9 +1210,13 @@ function refreshAllActivePlayers() {
 
 // 2. SAYFA YÖNLENDİRME (SPA + TELEFON ALT DOCK SENKRONU)
 function showPage(pageId) {
-  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'deprem', 'acil', 'yarisma', 'hakkimizda', 'gonullu', 'hukuki'];
+  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'deprem', 'acil', 'yarisma', 'oyunlar', 'hakkimizda', 'gonullu', 'hukuki'];
   if (!validPages.includes(pageId)) pageId = 'home';
   currentPage = pageId;
+
+  if (pageId !== 'oyunlar' && typeof TAGEP_GAMES !== 'undefined') {
+    TAGEP_GAMES.stopLoop();
+  }
 
   document.querySelectorAll('.page').forEach(p => {
     p.classList.toggle('active', p.id === `page-${pageId}`);
@@ -1233,6 +1237,8 @@ function showPage(pageId) {
     renderEmergencyWalletCard();
   } else if (pageId === 'yarisma') {
     initQuizArenaLobby();
+  } else if (pageId === 'oyunlar' && typeof TAGEP_GAMES !== 'undefined') {
+    TAGEP_GAMES.initPage();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

@@ -294,6 +294,52 @@ nav.top-nav {
   border-color: var(--sky-light);
   color: #fff;
 }
+.adshield-nav-pill {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(6, 78, 59, 0.35);
+}
+.adshield-badge-pill {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(4, 47, 46, 0.86);
+  color: #A7F3D0;
+}
+.adshield-status-panel {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.38), rgba(2, 19, 41, 0.92));
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.adshield-layers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sky-light);
+}
+
+/* KATMAN 4: KOZMETİK REKLAM VE SPONSORLU AFİŞ ENGELLEYİCİ KURALLARI */
+ins.adsbygoogle,
+[id^="google_ads_"],
+[id*="div-gpt-ad"],
+[class*="adsbygoogle"],
+[data-ad-client],
+[data-ad-slot],
+iframe[src*="doubleclick.net"],
+iframe[src*="googlesyndication.com"],
+iframe[src*="googleadservices.com"],
+iframe[src*="adnxs.com"],
+iframe[src*="taboola.com"],
+iframe[src*="outbrain.com"],
+a[href*="googleadservices.com"],
+a[href*="doubleclick.net"] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 
 .btn-live-class {
   height: 34px;

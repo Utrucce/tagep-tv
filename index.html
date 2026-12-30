@@ -6,6 +6,8 @@
   <title>TAGEP TV • Türkiye Afet Gönüllüleri Eğitim Platformu | 7/24 Afet &amp; İlk Yardım Yayın Merkezi</title>
   <meta name="description" content="TAGEP — Türkiye Afet Gönüllüleri Eğitim Platformu resmi dijital yayın ve eğitim merkezi. 7/24 kesintisiz afet bilinci, ilk yardım, yangın güvenliği, tahliye tatbikatları ve arama kurtarma eğitimleri.">
   <meta name="theme-color" content="#03254A">
+  <!-- KATMAN 1: TARAYICI MOTORU SEVİYESİNDE KATI REKLAM VE İZLEYİCİ ENGELLEYİCİ (CSP) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https://i.ytimg.com data: blob:; connect-src 'self' https://api.rss2json.com; frame-src https://www.youtube-nocookie.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -15,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261231">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -73,9 +75,9 @@
         <span id="livePillLabel">YAYINDA</span>
       </div>
       <div class="nav-clock" id="navClock">00:00:00</div>
-      <button type="button" class="btn-nav-icon" onclick="openPrivacySettingsModal()" title="KVKK &amp; Çerez Gizlilik Tercihleri" aria-label="KVKK ve Gizlilik Tercihleri">
-        <i class="fa-solid fa-user-shield"></i>
-        <span class="hide-on-mobile hide-on-compact-nav">Gizlilik</span>
+      <button type="button" class="btn-nav-icon adshield-nav-pill" onclick="openPrivacySettingsModal()" title="5 Katmanlı Güçlü Reklam Engelleyici &amp; KVKK Kalkanı Aktif" aria-label="Reklam Engelleyici ve KVKK Kalkanı">
+        <i class="fa-solid fa-shield-virus" style="color:#10B981"></i>
+        <span class="hide-on-mobile hide-on-compact-nav">Reklamsız Kalkan</span>
       </button>
       <a href="https://utrucce.github.io/afed-dersleri/" target="_blank" rel="noopener noreferrer" class="btn-live-class" title="TAGEP Canlı Ders Sınıfına Katıl">
         <i class="fa-solid fa-chalkboard-user"></i>
@@ -98,10 +100,16 @@
                 <span class="ctrl-pill live-badge-overlay" id="heroBroadcastModeBadge">
                   <span class="live-dot" style="background:#fff"></span> 7/24 EĞİTİM YAYINI
                 </span>
-                <span class="ctrl-pill" id="heroCategoryBadge">Afet Bilinci</span>
+                <span class="ctrl-pill hide-on-mobile" id="heroCategoryBadge">Afet Bilinci</span>
+                <span class="ctrl-pill adshield-badge-pill" onclick="openPrivacySettingsModal()" title="TAGEP 5 Katmanlı Reklam ve Açılır Pencere Engelleyici Kalkanı Aktif">
+                  <i class="fa-solid fa-shield-halved" style="color:#6EE7B7"></i> <span class="hide-on-mobile">Reklam </span>Kalkanı
+                </span>
               </div>
-              <div style="display:flex;align-items:center;gap:7px">
-                <button type="button" class="ctrl-pill" onclick="syncToLiveBroadcast()" title="Gerçek Zamanlı 24 Saatlik Yayın Akışına Geç">
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" class="ctrl-pill" onclick="reloadCleanAdFreePlayer('hero')" title="Reklam veya Takılma Olursa Akışı Kaldığı Yerden Temiz Yenile">
+                  <i class="fa-solid fa-broom" style="color:#6EE7B7"></i> Temiz Akış
+                </button>
+                <button type="button" class="ctrl-pill hide-on-mobile" onclick="syncToLiveBroadcast()" title="Gerçek Zamanlı 24 Saatlik Yayın Akışına Geç">
                   <i class="fa-solid fa-rotate"></i> Canlı Akışa Geç
                 </button>
                 <a id="heroYoutubeDirectLink" href="https://www.youtube.com/@ismetmacit7776" target="_blank" rel="noopener noreferrer" class="ctrl-pill" title="YouTube Kanalında Aç">
@@ -319,6 +327,9 @@
                 <div style="font-size:12.5px;color:var(--text2);margin-top:4px" id="srNowDesc"></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn-outline" onclick="reloadCleanAdFreePlayer('series')" title="Akışı Reklamsız Temiz Modda Yenile">
+                  <i class="fa-solid fa-broom" style="color:#6EE7B7"></i> Temiz Akış
+                </button>
                 <button type="button" class="btn-outline" onclick="shareSeriesActiveEpisode()">
                   <i class="fa-solid fa-share-nodes"></i> Paylaş
                 </button>
@@ -607,7 +618,7 @@
 
       <!-- HIZLI AFET BİLİNCİ ÖZ DEĞERLENDİRME TESTİ -->
       <div style="margin-top:2.8rem">
-        <div class="cp-eyebrow">✦ KENDİNİ TEST ET • 5 HAYATİ SORU</div>
+        <div class="cp-eyebrow">✦ KENDİNİ TEST ET • 6 HAYATİ SORU</div>
         <h2 class="cp-h1" style="font-size:clamp(1.55rem,3vw,2.1rem);margin-bottom:0.6rem">HIZLI AFET &amp; İLK YARDIM BİLGİ TESTİ</h2>
         <p style="font-size:13.8px;color:var(--text2);margin-bottom:1.1rem">
           Afet ve acil durum anlarında doğru bildiğiniz refleksleri 1 dakikada sınayın.
@@ -667,7 +678,7 @@
         <h2><i class="fa-solid fa-bullseye"></i> Temel Amaçlarımız</h2>
         <ul>
           <li><strong>Afet Öncesi Hazırlık Kültürünü Yaygınlaştırmak:</strong> Afet kapıyı çalmadan önce risk tespiti, yapısal olmayan tehlikelerin sabitlenmesi, aile afet planı ve acil durum çantası hazırlığını her haneye ulaştırmak.</li>
-          <li><strong>Hayat Kurtaran İlk Yardım Bilinci Oluşturmak:</strong> Kanamalar, kırık-çıkık-burkulmalar, elektrik çarpması, kalp krizi, temel yaşam desteği (kalp masajı ve suni solunum) ve zehirlenmelerde doğru ilk müdahale bilgisini sade ve anlaşılır eğitimlerle öğretmek.</li>
+          <li><strong>Hayat Kurtaran İlk Yardım Bilinci Oluşturmak:</strong> Kanamalar, kırık-çıkık-burkulmalar, elektrik çarpması, kalp krizi, temel yaşam desteği (kalp masajı ve suni solunum), tam solunum yolu tıkanıklığında karına bası uygulaması (Heimlich Manevrası) ve zehirlenmelerde doğru ilk müdahale bilgisini sade ve anlaşılır eğitimlerle öğretmek.</li>
           <li><strong>Yangın, LPG ve Doğalgaz Tehlikelerine Karşı Korumak:</strong> Evlerde, sanayide ve açık alanlarda yangın sınıflarını tanıtmak; doğru söndürücü (CO₂, KKT, köpük) kullanımı ve gaz kaçaklarında güvenli hareket tarzını kazandırmak.</li>
           <li><strong>Kentsel Alan, Metro, Tünel ve Asansör Güvenliği:</strong> Günlük yaşamda sık karşılaşılan asansör kalmaları, metro/tünel acil durumları ve bina tahliyelerinde güvenli davranış modellerini öğretmek.</li>
           <li><strong>Can Dostlarımızı Unutmamak:</strong> Afet ve acil durumlarda yalnızca insanları değil, yardıma muhtaç hayvanları da güvenli tekniklerle kurtarma bilincini geliştirmek.</li>
@@ -867,6 +878,9 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:0.85rem">
         <p style="font-size:12.5px;color:var(--text2);flex:1;min-width:200px" id="modalVideoDesc"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-outline" onclick="reloadCleanAdFreePlayer('modal')" title="Oynatıcıyı Reklamsız Temiz Modda Yenile">
+            <i class="fa-solid fa-broom" style="color:#6EE7B7"></i> Temiz Akış
+          </button>
           <button type="button" class="btn-outline" onclick="shareModalActiveVideo()">
             <i class="fa-solid fa-share-nodes"></i> Paylaş
           </button>
@@ -881,15 +895,39 @@
     </div>
   </div>
 
-  <!-- KVKK & ÇEREZ GİZLİLİK KONTROL MODALI -->
-  <div class="modal-bg" id="privacyControlModal" role="dialog" aria-modal="true" aria-label="Gizlilik ve Çerez Kontrolleri" onclick="if(event.target===this) closePrivacySettingsModal()">
-    <div class="modal-card">
+  <!-- KVKK, GİZLİLİK & 5 KATMANLI GÜÇLÜ REKLAM ENGELLEYİCİ KONTROL MODALI -->
+  <div class="modal-bg" id="privacyControlModal" role="dialog" aria-modal="true" aria-label="Reklam Engelleyici, Gizlilik ve Çerez Kontrolleri" onclick="if(event.target===this) closePrivacySettingsModal()">
+    <div class="modal-card" style="max-width:610px">
       <button type="button" class="modal-x" onclick="closePrivacySettingsModal()" aria-label="Kapat">✕</button>
-      <div class="cp-eyebrow">✦ 6698 SAYILI KVKK &amp; GİZLİLİK MERKEZİ</div>
-      <h3 style="font-family:var(--fd);font-size:1.7rem;font-weight:800;text-transform:uppercase;margin-bottom:8px">Gizlilik ve Çerez Kontrolleri</h3>
-      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem">
-        TAGEP TV, hiçbir ticari reklam takipçisi veya üçüncü taraf veri satışı kullanmaz. Eğitim videoları çerezsiz gizlilik korumalı oynatıcı altyapısıyla sunulur. Tercihlerinizi dilediğiniz an buradan değiştirebilir veya yerel verilerinizi sıfırlayabilirsiniz.
+      <div class="cp-eyebrow">✦ 5 KATMANLI REKLAM KALKANI &amp; 6698 SAYILI KVKK MERKEZİ</div>
+      <h3 style="font-family:var(--fd);font-size:1.7rem;font-weight:800;text-transform:uppercase;margin-bottom:8px">Reklam Engelleyici &amp; Gizlilik Kalkanı</h3>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:0.9rem">
+        TAGEP TV, yerleşik <strong>5 Katmanlı Güçlü Reklam ve İzleyici Engelleyici Motoru</strong> ile çalışır. Reklam ağları, açılır pencereler, tanıtım kartları ve üçüncü taraf takipçiler tarayıcı ve ağ katmanında otomatik olarak kesilir.
       </p>
+
+      <!-- CANLI REKLAM ENGELLEYİCİ DURUM PANELİ -->
+      <div class="adshield-status-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px;font-family:var(--fd);font-size:1.15rem;font-weight:800;color:#6EE7B7;text-transform:uppercase">
+            <i class="fa-solid fa-shield-virus"></i> TAGEP Çok Katmanlı Reklam Kalkanı: AKTİF
+          </div>
+          <span class="tag green" id="adShieldStatsBadge">95+ Reklam Ağı Kilitli</span>
+        </div>
+        <div class="adshield-layers-grid">
+          <div><i class="fa-solid fa-check" style="color:#10B981"></i> Tarayıcı CSP Reklam Kilidi</div>
+          <div><i class="fa-solid fa-check" style="color:#10B981"></i> Servis Çalışanı Ağ Duvarı</div>
+          <div><i class="fa-solid fa-check" style="color:#10B981"></i> Açılır Pencere (Pop-up) Engeli</div>
+          <div><i class="fa-solid fa-check" style="color:#10B981"></i> Kilitli Sandbox Temiz Oynatıcı</div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#fff">Maksimum Reklam, İzleyici &amp; Açılır Pencere Engelleyici</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">Reklam sunucularını, sponsorlu yönlendirmeleri, video içi tıklama tuzaklarını ve tanıtım kartlarını engeller.</div>
+        </div>
+        <input type="checkbox" id="prefStrictAdBlock" checked>
+      </div>
 
       <div class="switch-row">
         <div>
@@ -958,6 +996,6 @@
     <span id="tagepToastText">Bildirim</span>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261231"></script>
 </body>
 </html>

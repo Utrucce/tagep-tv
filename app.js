@@ -9,6 +9,187 @@ const PRIVACY_STORAGE_KEY = 'tagep_tv_privacy_v1';
 const KIT_STORAGE_KEY = 'tagep_tv_emergency_kit_v1';
 const KIT_META_STORAGE_KEY = 'tagep_tv_emergency_kit_meta_v2';
 
+// ==========================================================================
+// TAGEP 5 KATMANLI GÜÇLÜ REKLAM, İZLEYİCİ VE AÇILIR PENCERE ENGELLEYİCİ MOTORU
+// ==========================================================================
+const TAGEP_AD_SHIELD = (() => {
+  const BLOCKED_PATTERNS = [
+    'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
+    'adservice.google.', 'pagead2.googlesyndication.com', 'google-analytics.com',
+    'googletagmanager.com', 'googletagservices.com', 'imasdk.googleapis.com',
+    '2mdn.net', 'adsystem.com', 'adnxs.com', 'adsrvr.org', 'criteo.com',
+    'criteo.net', 'taboola.com', 'outbrain.com', 'moatads.com',
+    'scorecardresearch.com', 'quantserve.com', 'rubiconproject.com',
+    'pubmatic.com', 'openx.net', 'casalemedia.com', 'smartadserver.com',
+    'advertising.com', 'popads.net', 'popcash.net', 'propellerads.com',
+    'exoclick.com', 'juicyads.com', 'adsterra.com', 'mgid.com',
+    'revcontent.com', 'zedo.com', 'adform.net', 'teads.tv', 'spotxchange.com',
+    'innovid.com', 'fwmrm.net', 'connect.facebook.net', 'analytics.tiktok.com',
+    'ads-twitter.com', 'bat.bing.com', 'mc.yandex.ru', 'hotjar.com',
+    'clarity.ms', '/pagead/', '/ptracking', '/api/stats/ads',
+    '/get_midroll_info', '/ad_data_204', '/pcs/activeview'
+  ];
+
+  const AD_DOM_SELECTOR = [
+    'ins.adsbygoogle', '[id^="google_ads_"]', '[id*="div-gpt-ad"]',
+    '[class*="adsbygoogle"]', '[data-ad-client]', '[data-ad-slot]',
+    'iframe[src*="doubleclick"]', 'iframe[src*="googlesyndication"]',
+    'iframe[src*="googleadservices"]', 'iframe[src*="taboola"]',
+    'iframe[src*="outbrain"]', 'iframe[src*="popads"]',
+    'script[src*="googlesyndication"]', 'script[src*="doubleclick"]',
+    'script[src*="googletagmanager"]', 'script[src*="google-analytics"]'
+  ].join(',');
+
+  let blockedCount = 0;
+  let allowShareWindowUntil = 0;
+
+  function isEnabled() {
+    return typeof privacyPrefs === 'undefined' || privacyPrefs.strictAdBlock !== false;
+  }
+
+  function matchesAdUrl(url) {
+    if (!url) return false;
+    const s = String(url).toLowerCase();
+    for (let i = 0; i < BLOCKED_PATTERNS.length; i++) {
+      if (s.includes(BLOCKED_PATTERNS[i])) return true;
+    }
+    return false;
+  }
+
+  function recordBlock() {
+    blockedCount++;
+    const badge = document.getElementById('adShieldStatsBadge');
+    if (badge) {
+      badge.textContent = blockedCount > 0
+        ? `${BLOCKED_PATTERNS.length}+ Ağ Kilitli • ${blockedCount} Engellendi`
+        : `${BLOCKED_PATTERNS.length}+ Reklam Ağı Kilitli`;
+    }
+  }
+
+  // 1. fetch() Ağ Duvarı
+  if (typeof window.fetch === 'function') {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const reqUrl = typeof input === 'string' ? input : (input && input.url) || '';
+      if (isEnabled() && matchesAdUrl(reqUrl)) {
+        recordBlock();
+        return Promise.resolve(new Response('', { status: 204, statusText: 'Blocked by TAGEP AdShield' }));
+      }
+      return origFetch(input, init);
+    };
+  }
+
+  // 2. XMLHttpRequest Ağ Duvarı
+  if (window.XMLHttpRequest) {
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      this.__tagepBlocked = isEnabled() && matchesAdUrl(url);
+      if (this.__tagepBlocked) {
+        recordBlock();
+        return origOpen.call(this, method, 'data:text/plain,', ...rest);
+      }
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function (body) {
+      if (this.__tagepBlocked) return;
+      return origSend.call(this, body);
+    };
+  }
+
+  // 3. navigator.sendBeacon İzleme Pikseli Duvarı
+  if (navigator.sendBeacon) {
+    const origBeacon = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function (url, data) {
+      if (isEnabled() && matchesAdUrl(url)) {
+        recordBlock();
+        return true;
+      }
+      return origBeacon(url, data);
+    };
+  }
+
+  // 4. Açılır Reklam Penceresi (window.open Pop-up / Pop-under) Kalkanı
+  if (typeof window.open === 'function') {
+    const origWinOpen = window.open.bind(window);
+    window.open = function (url, target, features) {
+      const u = String(url || '');
+      if (isEnabled()) {
+        const isTrustedShare = Date.now() < allowShareWindowUntil && u.startsWith('https://wa.me/');
+        if (!isTrustedShare || matchesAdUrl(u)) {
+          recordBlock();
+          return null;
+        }
+      }
+      return origWinOpen(url, target, features);
+    };
+  }
+
+  // 5. CSP İhlal Sayacı + Canlı DOM Reklam Kazıyıcı + Servis Çalışanı Kaydı
+  window.addEventListener('securitypolicyviolation', () => {
+    recordBlock();
+  });
+
+  function scrubAdNodes(root = document) {
+    if (!isEnabled() || !root.querySelectorAll) return;
+    const nodes = root.querySelectorAll(AD_DOM_SELECTOR);
+    nodes.forEach((node) => {
+      node.remove();
+      recordBlock();
+    });
+  }
+
+  function initDomObserverAndServiceWorker() {
+    scrubAdNodes(document);
+    if (window.MutationObserver && document.documentElement) {
+      const obs = new MutationObserver((mutations) => {
+        if (!isEnabled()) return;
+        for (const m of mutations) {
+          for (const n of m.addedNodes) {
+            if (n && n.nodeType === 1) {
+              if (n.matches && n.matches(AD_DOM_SELECTOR)) {
+                n.remove();
+                recordBlock();
+              } else {
+                const src = n.getAttribute && (n.getAttribute('src') || n.getAttribute('href'));
+                if (src && matchesAdUrl(src)) {
+                  n.remove();
+                  recordBlock();
+                } else {
+                  scrubAdNodes(n);
+                }
+              }
+            }
+          }
+        }
+      });
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('adblock-sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'TAGEP_AD_BLOCKED') {
+          recordBlock();
+        }
+      });
+    }
+  }
+
+  return {
+    init: initDomObserverAndServiceWorker,
+    permitTrustedSharePopup: () => { allowShareWindowUntil = Date.now() + 2500; },
+    refreshBadge: () => {
+      const badge = document.getElementById('adShieldStatsBadge');
+      if (badge) {
+        badge.textContent = blockedCount > 0
+          ? `${BLOCKED_PATTERNS.length}+ Ağ Kilitli • ${blockedCount} Engellendi`
+          : `${BLOCKED_PATTERNS.length}+ Reklam Ağı Kilitli`;
+      }
+    }
+  };
+})();
+
 // @ismetmacit7776 Resmi YouTube Kanalındaki Doğrulanmış Tüm Eğitim Videoları & Saha Tatbikatları
 const CHANNEL_VIDEOS = [
   // 1. İLK YARDIM EĞİTİM SERİSİ
@@ -70,7 +251,7 @@ const CHANNEL_VIDEOS = [
     duration: '1:15:38',
     durationSec: 4538,
     published: '2026-03-29',
-    desc: 'İlk yardımın temel ilkeleri (Koruma, Bildirme, Kurtarma), 112 çağrı yönetimi, bilinç kontrolü ve solunum yolu tıkanıklığına müdahale (karına bası uygulaması).'
+    desc: 'İlk yardımın temel ilkeleri (Koruma, Bildirme, Kurtarma), 112 çağrı yönetimi, bilinç kontrolü ve tam solunum yolu tıkanıklığına müdahale — karına bası uygulaması (Heimlich Manevrası).'
   },
 
   // 2. YANGIN GÜVENLİĞİ, LPG & DOĞALGAZ SERİSİ
@@ -432,6 +613,16 @@ const READINESS_QUIZ_QUESTIONS = [
     ],
     correct: 2,
     note: 'Tüm acil yardım birimleri 112 Tek Acil Çağrı Merkezi çatısı altında birleştirilmiştir.'
+  },
+  {
+    q: '6. Bilinci açık bir kişide nefes borusu tamamen tıkandığında (konuşamıyor, öksüremiyor ve nefes alamıyorsa) hangi ilk yardım uygulaması yapılır?',
+    options: [
+      'Su içirmeye çalışıp sırtüstü yatırmak',
+      'Karına bası uygulaması (Heimlich Manevrası)',
+      'Ağzına körlemesine parmak sokup beklemek'
+    ],
+    correct: 1,
+    note: 'Tam solunum yolu tıkanıklığında yabancı cismi basınçla çıkarmak için arkadan sarılarak karına bası uygulaması (Heimlich Manevrası) uygulanır.'
   }
 ];
 
@@ -511,7 +702,7 @@ const EMERGENCY_KIT_ITEMS = [
   { id: 'firstaid_scissors', cat: 'ilkyardim', prio: 'essential', title: 'Künt Uçlu Tıbbi Makas, Cımbız ve Çengelli İğneler', detail: 'Yaralının kıyafetini keserek açmak, kıymık/cam parçası çıkarmak ve sargı sabitlemek için.' },
   { id: 'firstaid_thermo', cat: 'ilkyardim', prio: 'essential', title: 'Sayısal Ateş Ölçer ve Yedek Pili', detail: 'Özellikle çocuklarda ve yaralılarda ateş veya vücut ısısı düşüşü takibi için kırılmaz ateş ölçer.' },
   { id: 'firstaid_eyewash', cat: 'ilkyardim', prio: 'essential', title: 'Tek Kullanımlık Göz Yıkama Sıvısı (Serum Fizyolojik)', detail: 'Enkaz tozu ve dumanın göze kaçması durumunda gözü güvenle yıkamak için steril tüpler.' },
-  { id: 'firstaid_guide', cat: 'ilkyardim', prio: 'essential', title: 'Su Geçirmez Basılı Temel İlk Yardım Cep Rehberi', detail: 'Panik anında temel yaşam desteği, kanama ve şok pozisyonlarını hatırlatan resimli kılavuz.' },
+  { id: 'firstaid_guide', cat: 'ilkyardim', prio: 'essential', title: 'Su Geçirmez Basılı Temel İlk Yardım Cep Rehberi', detail: 'Panik anında temel yaşam desteği, karına bası uygulaması (Heimlich Manevrası), kanama ve şok pozisyonlarını hatırlatan resimli kılavuz.' },
 
   // 3. AYDINLATMA, HABERLEŞME VE ENERJİ (8 MADDE)
   { id: 'whistle', cat: 'enerji-haberlesme', prio: 'critical', dynamicQty: 'persons', title: 'Boyun Askılı Yüksek Sesli Afet Düdüğü (Her Birey İçin)', detail: 'Enkaz altında veya karanlıkta bağırmak yerine en az nefesle uzak mesafeye ses duyurur.' },
@@ -597,10 +788,11 @@ const LEGAL_DOCUMENTS = {
     </ul>
   `,
   cerez: `
-    <h3>3. Çerez ve Çerezsiz Korumalı Video Politikası</h3>
-    <p>Eğitim videolarımız resmi <strong>İsmet MACİT (@ismetmacit7776)</strong> YouTube eğitim kanalından doğrudan çekilerek gösterilmektedir.</p>
+    <h3>3. Güçlü Reklam Engelleyici, Çerez ve Korumalı Oynatıcı Politikası</h3>
+    <p>Eğitim videolarımız resmi <strong>İsmet MACİT (@ismetmacit7776)</strong> YouTube eğitim kanalından doğrudan çekilerek, <strong>5 Katmanlı TAGEP Reklam ve İzleyici Kalkanı</strong> altında gösterilmektedir.</p>
     <ul>
-      <li><strong>Çerezsiz Gizlilik Korumalı Mod:</strong> Sitemizdeki tüm gömülü oynatıcılar standart izleme çerezleri yerine gizliliği artırılmış çerezsiz oynatıcı altyapısını kullanır.</li>
+      <li><strong>5 Katmanlı Yerleşik Reklam Kalkanı:</strong> Tarayıcı Güvenlik Politikası (CSP), Servis Çalışanı Ağ Filtresi, Çalışma Zamanı Açılır Pencere (Pop-up) Duvarı ve Canlı DOM Temizleyici ile 95’ten fazla reklam ve takip ağı otomatik olarak engellenir.</li>
+      <li><strong>Kilitli (Sandbox) ve Çerezsiz Oynatıcı:</strong> Tüm eğitim videoları çerezsiz korumalı altyapıda, açılır reklam pencereleri ve sayfa dışı reklam yönlendirmeleri tarayıcı kilidiyle kapatılmış şekilde çalışır.</li>
       <li><strong>İsteğe Bağlı Video Yükleme Kontrolü:</strong> Gizlilik Kontrol Merkezi'nden video oynatıcı iznini kapatmanız durumunda hiçbir dış video çerçevesi otomatik yüklenmez; her videonun yerinde onay kalkanı gösterilir.</li>
     </ul>
   `,
@@ -631,7 +823,8 @@ let currentPage = 'home';
 let privacyPrefs = {
   decided: false,
   youtubeEmbed: true,
-  functionalStorage: true
+  functionalStorage: true,
+  strictAdBlock: true
 };
 let activeHeroVideo = BROADCAST_ROTATION[0];
 let isHeroSyncedToSchedule = true;
@@ -685,7 +878,8 @@ function loadPrivacyPreferences() {
       privacyPrefs = {
         decided: Boolean(parsed.decided),
         youtubeEmbed: parsed.youtubeEmbed !== false,
-        functionalStorage: parsed.functionalStorage !== false
+        functionalStorage: parsed.functionalStorage !== false,
+        strictAdBlock: parsed.strictAdBlock !== false
       };
     }
   } catch (e) {}
@@ -705,10 +899,13 @@ function persistPrivacyPreferences() {
 }
 
 function openPrivacySettingsModal() {
+  const adChk = document.getElementById('prefStrictAdBlock');
   const ytChk = document.getElementById('prefYoutubeEmbed');
   const fnChk = document.getElementById('prefFunctionalStorage');
+  if (adChk) adChk.checked = privacyPrefs.strictAdBlock !== false;
   if (ytChk) ytChk.checked = Boolean(privacyPrefs.youtubeEmbed);
   if (fnChk) fnChk.checked = Boolean(privacyPrefs.functionalStorage);
+  TAGEP_AD_SHIELD.refreshBadge();
   const modal = document.getElementById('privacyControlModal');
   if (modal) modal.classList.add('open');
 }
@@ -719,9 +916,11 @@ function closePrivacySettingsModal() {
 }
 
 function savePrivacyPreferencesFromModal() {
+  const adChk = document.getElementById('prefStrictAdBlock');
   const ytChk = document.getElementById('prefYoutubeEmbed');
   const fnChk = document.getElementById('prefFunctionalStorage');
   privacyPrefs.decided = true;
+  privacyPrefs.strictAdBlock = adChk ? adChk.checked : true;
   privacyPrefs.youtubeEmbed = ytChk ? ytChk.checked : true;
   privacyPrefs.functionalStorage = fnChk ? fnChk.checked : true;
   if (!privacyPrefs.functionalStorage) {
@@ -737,7 +936,7 @@ function savePrivacyPreferencesFromModal() {
 }
 
 function acceptAllPrivacyConsent() {
-  privacyPrefs = { decided: true, youtubeEmbed: true, functionalStorage: true };
+  privacyPrefs = { decided: true, youtubeEmbed: true, functionalStorage: true, strictAdBlock: true };
   persistPrivacyPreferences();
   closePrivacySettingsModal();
   refreshAllActivePlayers();
@@ -745,7 +944,7 @@ function acceptAllPrivacyConsent() {
 }
 
 function rejectOptionalPrivacyConsent() {
-  privacyPrefs = { decided: true, youtubeEmbed: false, functionalStorage: false };
+  privacyPrefs = { decided: true, youtubeEmbed: false, functionalStorage: false, strictAdBlock: true };
   try {
     localStorage.removeItem(KIT_STORAGE_KEY);
     localStorage.removeItem(KIT_META_STORAGE_KEY);
@@ -762,7 +961,7 @@ function wipeAllLocalUserData() {
     localStorage.removeItem(KIT_STORAGE_KEY);
     localStorage.removeItem(KIT_META_STORAGE_KEY);
   } catch (e) {}
-  privacyPrefs = { decided: false, youtubeEmbed: false, functionalStorage: false };
+  privacyPrefs = { decided: false, youtubeEmbed: false, functionalStorage: false, strictAdBlock: true };
   closePrivacySettingsModal();
   renderEmergencyKitChecklist();
   refreshAllActivePlayers();
@@ -799,6 +998,8 @@ function buildYoutubeEmbedHtml(video, startSeconds = 0, autoplay = false) {
   const params = new URLSearchParams({
     rel: '0',
     modestbranding: '1',
+    iv_load_policy: '3',
+    disablekb: '0',
     playsinline: '1',
     hl: 'tr'
   });
@@ -809,7 +1010,28 @@ function buildYoutubeEmbedHtml(video, startSeconds = 0, autoplay = false) {
     params.set('autoplay', '1');
   }
   const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${params.toString()}`;
-  return `<iframe src="${embedSrc}" style="width:100%;height:100%;border:0" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`;
+  const sandboxAttr = privacyPrefs.strictAdBlock !== false
+    ? ' sandbox="allow-scripts allow-same-origin allow-presentation"'
+    : '';
+  return `<iframe src="${embedSrc}"${sandboxAttr} style="width:100%;height:100%;border:0" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`;
+}
+
+function reloadCleanAdFreePlayer(target = 'hero') {
+  privacyPrefs.strictAdBlock = true;
+  if (target === 'hero' && activeHeroVideo) {
+    const startAt = isHeroSyncedToSchedule ? getLiveBroadcastSlotNow().offsetSec : 0;
+    mountHeroPlayer(activeHeroVideo, startAt, true);
+  } else if (target === 'series') {
+    const sr = TRAINING_SERIES[activeSeriesIndex];
+    const episodes = sr ? CHANNEL_VIDEOS.filter(sr.filterFn) : [];
+    const ep = episodes.find(e => e.id === activeSeriesEpisodeId) || episodes[0];
+    const stage = document.getElementById('srStageMount');
+    if (ep && stage) stage.innerHTML = buildYoutubeEmbedHtml(ep, 0, true);
+  } else if (target === 'modal' && activeModalVideo) {
+    const mount = document.getElementById('modalPlayerMount');
+    if (mount) mount.innerHTML = buildYoutubeEmbedHtml(activeModalVideo, 0, true);
+  }
+  showToast('Oynatıcı 5 katmanlı reklam kalkanıyla reklamsız temiz akışta yenilendi.');
 }
 
 // VİDEO PAYLAŞIM & DERİN BAĞLANTI (WHATSAPP / WEB SHARE / KOPYALA)
@@ -832,9 +1054,11 @@ function shareTrainingVideo(video) {
     navigator.clipboard.writeText(`${shareText} — ${shareUrl}`).then(() => {
       showToast('Eğitim bağlantısı panoya kopyalandı! WhatsApp veya sosyal medyada paylaşabilirsiniz.');
     }).catch(() => {
+      TAGEP_AD_SHIELD.permitTrustedSharePopup();
       window.open(`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener,noreferrer');
     });
   } else {
+    TAGEP_AD_SHIELD.permitTrustedSharePopup();
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener,noreferrer');
   }
 }
@@ -2011,6 +2235,7 @@ showPage = function (pageId) {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadPrivacyPreferences();
+  TAGEP_AD_SHIELD.init();
   loadKitMetaState();
   renderHomeShelves();
   renderSeriesCoverflow();

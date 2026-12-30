@@ -2291,11 +2291,94 @@ const TURKEY_CITIES_COORDS = [
 let eqMapInstance = null;
 let eqMarkersLayer = null;
 let assemblyMarkersLayer = null;
+let eqTurkeyMaskApplied = false;
+let eqTurkeyGeoJson = null;
 let eqSourceKey = 'kandilli';
 let eqMinMagnitude = 0;
 let eqSearchQuery = '';
+let eqTurkeyOnly = true;
 let cachedEarthquakes = [];
 let eqHasInitialized = false;
+
+const TURKEY_PAN_BOUNDS = [[35.35, 25.00], [42.55, 45.45]];
+const TURKEY_FIT_BOUNDS = [[35.75, 25.60], [42.20, 44.85]];
+
+function isInsideTurkeyFrame(lat, lng) {
+  if (Number.isNaN(lat) || Number.isNaN(lng)) return false;
+  return lat >= 35.65 && lat <= 42.30 && lng >= 25.55 && lng <= 44.90;
+}
+
+function fitTurkeyMapBounds() {
+  if (!eqMapInstance || typeof L === 'undefined') return;
+  eqMapInstance.fitBounds(TURKEY_FIT_BOUNDS, { padding: [8, 8], animate: true });
+}
+
+async function applyTurkeyShapedFrameToMap() {
+  if (!eqMapInstance || eqTurkeyMaskApplied || typeof L === 'undefined') return;
+  try {
+    if (!eqTurkeyGeoJson) {
+      const res = await fetch('turkey-border.json?v=20261231f');
+      if (!res.ok) return;
+      eqTurkeyGeoJson = await res.json();
+    }
+    const coordsList = eqTurkeyGeoJson?.coordinates;
+    if (!Array.isArray(coordsList) || coordsList.length === 0) return;
+
+    if (!eqMapInstance.getPane('turkeyMaskPane')) {
+      const maskPane = eqMapInstance.createPane('turkeyMaskPane');
+      maskPane.style.zIndex = 350;
+      maskPane.style.pointerEvents = 'none';
+    }
+
+    // Dış dünya halkası eksi Türkiye çokgenleri = Yalnızca Türkiye şekli içinde açık harita!
+    const worldOuter = [
+      [85, -180],
+      [85, 180],
+      [-85, 180],
+      [-85, -180]
+    ];
+    const turkeyHoles = [];
+    coordsList.forEach(poly => {
+      if (Array.isArray(poly) && Array.isArray(poly[0])) {
+        turkeyHoles.push(poly[0].map(([lng, lat]) => [lat, lng]));
+      }
+    });
+
+    L.polygon([worldOuter, ...turkeyHoles], {
+      pane: 'turkeyMaskPane',
+      fillColor: '#020E1E',
+      fillOpacity: 0.96,
+      fillRule: 'evenodd',
+      color: '#38BDF8',
+      weight: 2.6,
+      opacity: 0.95,
+      interactive: false
+    }).addTo(eqMapInstance);
+
+    L.geoJSON(eqTurkeyGeoJson, {
+      pane: 'turkeyMaskPane',
+      style: {
+        color: '#F59E0B',
+        weight: 1.1,
+        opacity: 0.5,
+        fill: false
+      },
+      interactive: false
+    }).addTo(eqMapInstance);
+
+    eqTurkeyMaskApplied = true;
+  } catch (e) {}
+}
+
+function toggleEarthquakeTurkeyScope() {
+  eqTurkeyOnly = !eqTurkeyOnly;
+  const btn = document.getElementById('eqScopeTurkeyBtn');
+  if (btn) {
+    btn.classList.toggle('active', eqTurkeyOnly);
+    btn.textContent = eqTurkeyOnly ? 'Sadece Türkiye İçi' : 'Türkiye + Yakın Denizler';
+  }
+  renderEarthquakeListAndMarkers();
+}
 
 function populateCitySelector81() {
   const sel = document.getElementById('assemblyTrCitySelect');
@@ -2313,18 +2396,33 @@ function initDisasterMapAndFeeds() {
   if (typeof L !== 'undefined' && !eqMapInstance) {
     const mapEl = document.getElementById('disasterLeafletMap');
     if (mapEl) {
-      eqMapInstance = L.map('disasterLeafletMap', { zoomControl: true }).setView([38.9, 35.2], 6);
+      const bounds = L.latLngBounds(TURKEY_PAN_BOUNDS);
+      eqMapInstance = L.map('disasterLeafletMap', {
+        zoomControl: true,
+        zoomSnap: 0.25,
+        minZoom: window.innerWidth < 640 ? 4.25 : 5.25,
+        maxZoom: 18,
+        maxBounds: bounds,
+        maxBoundsViscosity: 1.0
+      });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
+        noWrap: true,
+        bounds: bounds,
         attribution: '© OpenStreetMap'
       }).addTo(eqMapInstance);
+      eqMapInstance.fitBounds(TURKEY_FIT_BOUNDS, { padding: [8, 8] });
       eqMarkersLayer = L.layerGroup().addTo(eqMapInstance);
       assemblyMarkersLayer = L.layerGroup().addTo(eqMapInstance);
+      applyTurkeyShapedFrameToMap();
     }
   }
 
   if (eqMapInstance) {
-    setTimeout(() => eqMapInstance.invalidateSize(), 160);
+    setTimeout(() => {
+      eqMapInstance.invalidateSize();
+      if (!eqTurkeyMaskApplied) applyTurkeyShapedFrameToMap();
+    }, 160);
   }
 
   if (!eqHasInitialized) {
@@ -2380,6 +2478,10 @@ function renderEarthquakeListAndMarkers() {
   const filtered = cachedEarthquakes.filter(eq => {
     const mag = Number(eq.mag) || 0;
     if (mag < eqMinMagnitude) return false;
+    const coords = eq.geojson?.coordinates || [];
+    const lng = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (eqTurkeyOnly && !isInsideTurkeyFrame(lat, lng)) return false;
     if (eqSearchQuery) {
       const city = eq.location_properties?.closestCity?.name || '';
       const hay = `${eq.title || ''} ${city}`.toLocaleLowerCase('tr-TR');

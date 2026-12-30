@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261231e">
+  <link rel="stylesheet" href="styles.css?v=20261231f">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -681,6 +681,8 @@
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
             <button type="button" class="cat-filter-pill active" id="eqSrcKandilli" onclick="setEarthquakeSource('kandilli')">Kandilli Rasathanesi</button>
             <button type="button" class="cat-filter-pill" id="eqSrcAfad" onclick="setEarthquakeSource('afad')">AFAD Canlı Akış</button>
+            <button type="button" class="cat-filter-pill active" id="eqScopeTurkeyBtn" onclick="toggleEarthquakeTurkeyScope()" title="Harita ve listeyi Türkiye sınırlarına odaklar">Sadece Türkiye İçi</button>
+            <button type="button" class="cat-filter-pill" onclick="fitTurkeyMapBounds()" title="Haritayı tüm Türkiye görünümüne döndür"><i class="fa-solid fa-crosshairs"></i> Türkiye’ye Odakla</button>
             <select id="eqMinMagSelect" class="kit-select" style="width:auto;padding:6px 10px;font-size:12px" onchange="setEarthquakeMinMag(this.value)">
               <option value="0">Tüm Büyüklükler</option>
               <option value="2.5">2.5 ve Üzeri</option>
@@ -697,6 +699,9 @@
         <div class="eq-split-grid">
           <div class="map-box-wrap">
             <div id="disasterLeafletMap" class="disaster-map-canvas"></div>
+            <div class="map-turkey-frame-badge">
+              <i class="fa-solid fa-shield-halved" style="color:#38BDF8"></i> TÜRKİYE SINIRLARI KİLİTLİ HARİTA
+            </div>
           </div>
           <div class="eq-feed-col">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:6px">
@@ -1519,6 +1524,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=20261231d"></script>
+  <script src="app.js?v=20261231f"></script>
 </body>
 </html>

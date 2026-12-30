@@ -7,6 +7,7 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@ismetmacit7776';
 const YOUTUBE_CHANNEL_ID = 'UCfxlJtMpSaO0O7GMxyj0a_g';
 const PRIVACY_STORAGE_KEY = 'tagep_tv_privacy_v1';
 const KIT_STORAGE_KEY = 'tagep_tv_emergency_kit_v1';
+const KIT_META_STORAGE_KEY = 'tagep_tv_emergency_kit_meta_v2';
 
 // @ismetmacit7776 Resmi YouTube Kanalındaki Doğrulanmış Tüm Eğitim Videoları & Saha Tatbikatları
 const CHANNEL_VIDEOS = [
@@ -69,7 +70,7 @@ const CHANNEL_VIDEOS = [
     duration: '1:15:38',
     durationSec: 4538,
     published: '2026-03-29',
-    desc: 'İlk yardımın temel ilkeleri (Koruma, Bildirme, Kurtarma), 112 çağrı yönetimi, bilinç kontrolü ve solunum yolu tıkanıklıkları (Heimlich).'
+    desc: 'İlk yardımın temel ilkeleri (Koruma, Bildirme, Kurtarma), 112 çağrı yönetimi, bilinç kontrolü ve solunum yolu tıkanıklığına müdahale (karına bası uygulaması).'
   },
 
   // 2. YANGIN GÜVENLİĞİ, LPG & DOĞALGAZ SERİSİ
@@ -434,20 +435,142 @@ const READINESS_QUIZ_QUESTIONS = [
   }
 ];
 
-// AFET VE ACİL DURUM ÇANTASI KONTROL MADDELERİ
+// KAPSAMLI AFET VE ACİL DURUM ÇANTASI KATEGORİLERİ VE 64 MADDELİK ENVANTER
+const EMERGENCY_KIT_CATEGORIES = [
+  {
+    id: 'su-gida',
+    title: '1. Su ve Beslenme (Yaşam Desteği)',
+    iconHtml: '<i class="fa-solid fa-bottle-water" style="color:#38BDF8"></i>',
+    desc: 'Afet sonrası şebeke suyu ve market erişimi kesildiğinde hayatta kalmayı sağlayan temel su ve bozulmayan yüksek enerjili besinler.'
+  },
+  {
+    id: 'ilkyardim',
+    title: '2. Hilalli İlk Yardım ve Tıbbi Malzemeler',
+    iconHtml: '<svg class="ico-hilal-bag" style="color:#EF4444" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg>',
+    desc: 'Yaralanma, kanama, kırık, yanık ve kronik hastalıklarda sağlık ekipleri ulaşana kadar hayat kurtaran tıbbi donanım.'
+  },
+  {
+    id: 'enerji-haberlesme',
+    title: '3. Aydınlatma, Haberleşme ve Enerji',
+    iconHtml: '<i class="fa-solid fa-bolt" style="color:#F59E0B"></i>',
+    desc: 'Elektrik ve baz istasyonu kesintilerinde karanlıkta güvenli hareket etmeyi, ses duyurmayı ve resmi AFAD duyurularını dinlemeyi sağlar.'
+  },
+  {
+    id: 'barinma-giyim',
+    title: '4. Barınma, Giyim ve Isı Koruması',
+    iconHtml: '<i class="fa-solid fa-tent" style="color:#10B981"></i>',
+    desc: 'Açık alanda gece soğuğu, yağmur ve vücut ısısı kaybı riskine karşı koruyucu giysi ve barınma malzemeleri.'
+  },
+  {
+    id: 'arac-guvenlik',
+    title: '5. Araç-Gereç, Teknik ve Enkaz Güvenliği',
+    iconHtml: '<i class="fa-solid fa-screwdriver-wrench" style="color:#A6C8E2"></i>',
+    desc: 'Enkaz tozundan, kırık camlardan ve gaz kaçaklarından korunmak; tesisat vanalarını kapatmak ve acil onarım yapmak için teknik ekipmanlar.'
+  },
+  {
+    id: 'hijyen',
+    title: '6. Temizlik ve Sağlıklı Yaşam (Hijyen)',
+    iconHtml: '<i class="fa-solid fa-pump-soap" style="color:#6EE7B7"></i>',
+    desc: 'Afet sonrasında salgın hastalıkları ve enfeksiyonları önlemek için kişisel temizlik ve atık yalıtım malzemeleri.'
+  },
+  {
+    id: 'evrak-plan',
+    title: '7. Resmi Belgeler, Nakit ve Aile Afet Planı',
+    iconHtml: '<i class="fa-solid fa-file-shield" style="color:#FCD34D"></i>',
+    desc: 'Kimlik tespiti, tıbbi geçmiş, mülkiyet hakları, nakit ihtiyacı ve aile bireylerinin afet sonrası buluşma planı.'
+  },
+  {
+    id: 'ozel-gruplar',
+    title: '8. Bebek, Yaşlı, Özel Gereksinim ve Can Dostlarımız',
+    iconHtml: '<i class="fa-solid fa-hands-holding-child" style="color:#F472B6"></i>',
+    desc: 'Bebekler, küçük çocuklar, yaşlılar, engelli bireyler ve evcil hayvanlar için özel bakım ve yaşam malzemeleri.'
+  }
+];
+
 const EMERGENCY_KIT_ITEMS = [
-  { id: 'water', title: 'Kişi Başı En Az 4 Litre İçme Suyu', detail: '72 saatlik temel sıvı ihtiyacı için kapalı şişelerde su (6 ayda bir yenilenmeli).' },
-  { id: 'food', title: 'Bozulmayan Yüksek Enerjili Gıdalar', detail: 'Konserve, kuru meyve, kuruyemiş, tahin-pekmez, bebek maması (açacakla birlikte).' },
-  { id: 'firstaid', title: 'Tam Donanımlı İlk Yardım Çantası & İlaçlar', detail: 'Antiseptik, steril gazlı bez, sargı bezi, turnike, ağrı kesici ve düzenli kullanılan reçeteli ilaçlar.' },
-  { id: 'flashlight', title: 'El Feneri, Kafa Lambası ve Yedek Piller', detail: 'Elektrik kesintisinde eller serbest hareket için kafa lambası ve ekstra alkalin piller.' },
-  { id: 'whistle', title: 'Yüksek Sesli Afet Düdüğü', detail: 'Enkaz altında veya karanlıkta sesinizi minimum enerjiyle duyurabilmek için hayati önem taşır.' },
-  { id: 'powerbank', title: 'Tam Şarjlı Powerbank ve Şarj Kabloları', detail: 'Acil iletişim ve resmi duyuruları takip edebilmek için yüksek kapasiteli taşınabilir şarj cihazı.' },
-  { id: 'radio', title: 'Pilli veya Dinamolu El Radyosu', detail: 'İletişim şebekeleri kesildiğinde AFAD ve resmi kriz merkezi anonslarını dinlemek için.' },
-  { id: 'docs', title: 'Kimlik, Tapu, Sigorta ve Önemli Evrak Fotokopileri', detail: 'Su geçirmez kilitli poşet içinde kimlik, kan grubu kartı, reçeteler ve bir miktar nakit para.' },
-  { id: 'blanket', title: 'Termal Battaniye, Mevsime Uygun Giysi & Yağmurluk', detail: 'Vücut ısısını koruyan alüminyum termal battaniye, içlik, çorap ve sağlam ayakkabı.' },
-  { id: 'hygiene', title: 'Hijyen Seti, Maske ve Islak Mendil', detail: 'Toz maskesi (N95/FFP2), dezenfektan, sabun, tuvalet kağıdı, kadın/bebek hijyen ürünleri.' },
-  { id: 'multitool', title: 'Çok Amaçlı Çakı, İş Eldiveni ve Bant', detail: 'Enkaz/cam kırıklarından korunmak için kalın iş eldiveni ve tesisat vanalarını kapatacak anahtar.' },
-  { id: 'plan', title: 'Aile Afet Toplanma Alanı ve Şehir Dışı İrtibat Kartı', detail: 'Tüm aile bireylerinin bildiği toplanma alanı adresi ve bölge dışı ortak iletişim kişisi numarası.' }
+  // 1. SU VE BESLENME (9 MADDE)
+  { id: 'water', cat: 'su-gida', prio: 'critical', dynamicQty: 'water', title: 'Kişi Başı Günlük En Az 4 Litre İçme ve Kullanım Suyu', detail: 'İçme ve temel temizlik için kapalı şişelerde su. Her 6 ayda bir tazelenmelidir.' },
+  { id: 'water_purify', cat: 'su-gida', prio: 'essential', title: 'Su Arıtma Tabletleri veya Taşınabilir Pipet Arıtıcı', detail: 'Temiz içme suyu tükendiğinde şüpheli suları mikroplardan arındırmak için hayati yedek.' },
+  { id: 'canned_food', cat: 'su-gida', prio: 'critical', dynamicQty: 'meals', title: 'Açma Halkalı Konserveler (Balık, Bakliyat, Sebze)', detail: 'Pişirme gerektirmeyen, doğrudan tüketilebilen uzun ömürlü konserve gıdalar.' },
+  { id: 'energy_bars', cat: 'su-gida', prio: 'critical', title: 'Yüksek Enerjili Tahıl, Fıstık Ezmesi ve Besin Dilimleri', detail: 'Az yer kaplayan, yoğun enerji sağlayan ve susuzluğu artırmayan paketli besinler.' },
+  { id: 'dried_nuts', cat: 'su-gida', prio: 'essential', title: 'Kuru Meyve ve Tuzsuz Kavrulmuş Kuruyemiş Paketleri', detail: 'Kuru kayısı, incir, üzüm, fındık, badem ve ceviz (tuzsuz olması su kaybını önler).' },
+  { id: 'tahin_honey', cat: 'su-gida', prio: 'essential', title: 'Tek Kullanımlık Bal, Tahin-Pekmez ve Helva Paketleri', detail: 'Soğuk havalarda kan şekerini ve vücut direncini hızla yükselten geleneksel enerji kaynakları.' },
+  { id: 'crackers', cat: 'su-gida', prio: 'essential', title: 'Tam Tahıllı Tuzsuz Bisküvi, Galeta ve Peksimet', detail: 'Uzun raf ömürlü, mideyi yormayan kuru tahıl desteği.' },
+  { id: 'electrolyte', cat: 'su-gida', prio: 'essential', title: 'Sıvı-Mineral Dengesi Tozları ve Bitki/Meyve Çayları', detail: 'Su kaybı ve bitkinliğe karşı mineral desteği sağlayan tuz-şeker denge paketleri.' },
+  { id: 'utensils_opener', cat: 'su-gida', prio: 'essential', title: 'Mekanik Konserve Açacağı, Kırılmaz Bardak ve Çatal-Kaşık', detail: 'Açma halkası kopan konserveler için sağlam metal açacak ve yeniden kullanılabilir kap-kacak.' },
+
+  // 2. HİLALLİ İLK YARDIM VE TIBBİ MALZEMELER (12 MADDE)
+  { id: 'firstaid_sterile', cat: 'ilkyardim', prio: 'critical', title: 'Steril Gazlı Bezler, Sargı Bezleri ve Esnek Bandaj', detail: 'Açık yaraları kapatmak, kanamaya tampon yapmak ve burkulmaları sabitlemek için farklı boylarda.' },
+  { id: 'firstaid_tourniquet', cat: 'ilkyardim', prio: 'critical', title: 'Turnike Kayışı ve Üçgen Sargı Bezi', detail: 'Durdurulamayan uzuv kanamalarında hayat kurtaran turnike ve kırık kol askısı için üçgen bez.' },
+  { id: 'firstaid_antiseptic', cat: 'ilkyardim', prio: 'critical', title: 'Mikrop Önleyici Solüsyon (Batikon) ve Alkollü Mendiller', detail: 'Yara çevresini enfeksiyondan korumak ve ilk müdahale öncesi temizlik sağlamak için.' },
+  { id: 'firstaid_chronic', cat: 'ilkyardim', prio: 'critical', special: 'hasChronic', title: 'Düzenli Kullanılan Reçeteli İlaçların En Az 1 Haftalık Yedeği', detail: 'Tansiyon, şeker, kalp, tiroit, astım ve epilepsi ilaçları ile yazılı kullanım çizelgesi.' },
+  { id: 'firstaid_pain', cat: 'ilkyardim', prio: 'essential', title: 'Ağrı Kesici, Ateş Düşürücü, İshal ve Mide Koruyucu İlaçlar', detail: 'Hekim/eczacı danışmanlığında hazırlanmış temel ilaçlar ve alerji hapı.' },
+  { id: 'firstaid_plasters', cat: 'ilkyardim', prio: 'essential', title: 'Çeşitli Boylarda Yara Bandı, Tıbbi Bant ve Kesik Kapatma Bandı', detail: 'Küçük kesikler, ayakta su toplamaları ve pansuman sabitlemeleri için.' },
+  { id: 'firstaid_burn', cat: 'ilkyardim', prio: 'essential', title: 'Yanık Örtüsü / Yanık Kremi ve Soğuk Uygulama Paketi', detail: 'Yangın veya sıcak sıvı temaslarında ilk müdahale ve şişlik/travma kontrolü için.' },
+  { id: 'firstaid_gloves', cat: 'ilkyardim', prio: 'critical', title: 'En Az 5 Çift Tek Kullanımlık Koruyucu Muayene Eldiveni', detail: 'Yaralıya müdahale ederken hem ilk yardımcıyı hem yaralıyı bulaşıcı enfeksiyonlardan korur.' },
+  { id: 'firstaid_scissors', cat: 'ilkyardim', prio: 'essential', title: 'Künt Uçlu Tıbbi Makas, Cımbız ve Çengelli İğneler', detail: 'Yaralının kıyafetini keserek açmak, kıymık/cam parçası çıkarmak ve sargı sabitlemek için.' },
+  { id: 'firstaid_thermo', cat: 'ilkyardim', prio: 'essential', title: 'Sayısal Ateş Ölçer ve Yedek Pili', detail: 'Özellikle çocuklarda ve yaralılarda ateş veya vücut ısısı düşüşü takibi için kırılmaz ateş ölçer.' },
+  { id: 'firstaid_eyewash', cat: 'ilkyardim', prio: 'essential', title: 'Tek Kullanımlık Göz Yıkama Sıvısı (Serum Fizyolojik)', detail: 'Enkaz tozu ve dumanın göze kaçması durumunda gözü güvenle yıkamak için steril tüpler.' },
+  { id: 'firstaid_guide', cat: 'ilkyardim', prio: 'essential', title: 'Su Geçirmez Basılı Temel İlk Yardım Cep Rehberi', detail: 'Panik anında temel yaşam desteği, kanama ve şok pozisyonlarını hatırlatan resimli kılavuz.' },
+
+  // 3. AYDINLATMA, HABERLEŞME VE ENERJİ (8 MADDE)
+  { id: 'whistle', cat: 'enerji-haberlesme', prio: 'critical', dynamicQty: 'persons', title: 'Boyun Askılı Yüksek Sesli Afet Düdüğü (Her Birey İçin)', detail: 'Enkaz altında veya karanlıkta bağırmak yerine en az nefesle uzak mesafeye ses duyurur.' },
+  { id: 'headlamp', cat: 'enerji-haberlesme', prio: 'critical', dynamicQty: 'persons', title: 'Kafa Lambası (İki Eli Serbest Bırakan Aydınlatma)', detail: 'Tahliye sırasında merdiven inerken veya ilk yardım yaparken ellerin serbest kalmasını sağlar.' },
+  { id: 'flashlight', cat: 'enerji-haberlesme', prio: 'critical', title: 'Darbeye ve Suya Dayanıklı El Feneri', detail: 'Düşük güç modunda uzun süre yanabilen güçlü el feneri (pilleri ters takılarak veya ayrı saklanmalı).' },
+  { id: 'radio', cat: 'enerji-haberlesme', prio: 'critical', title: 'Elle Şarjlı (Dinamolu) veya Güneş Enerjili El Radyosu', detail: 'Telefon şebekeleri ve internet kesildiğinde AFAD ve resmi kriz masası duyurularını dinlemek için.' },
+  { id: 'powerbank', cat: 'enerji-haberlesme', prio: 'critical', title: 'Tam Dolu Taşınabilir Şarj Cihazı (Yüksek Kapasiteli)', detail: 'Cep telefonlarını birden fazla kez şarj edebilecek güçte (her ay doluluk kontrolü yapılmalı).' },
+  { id: 'charging_cables', cat: 'enerji-haberlesme', prio: 'essential', title: 'Çok Uçlu Dayanıklı Telefon Şarj Kablosu ve Priz Başlığı', detail: 'Ailedeki tüm telefon girişlerine uyumlu örgülü sağlam şarj kablosu.' },
+  { id: 'batteries', cat: 'enerji-haberlesme', prio: 'critical', title: 'Yedek Uzun Ömürlü Piller (İnce ve Kalın Kalem Pil Paketleri)', detail: 'Fener ve radyo ile uyumlu, akma yapmaması için su geçirmez ambalajında saklanan piller.' },
+  { id: 'glowsticks', cat: 'enerji-haberlesme', prio: 'essential', title: 'Kıvılcımsız Işık Çubukları ve İşaret Aynası', detail: 'Doğalgaz kaçağı şüphesi olan ortamlarda kıvılcım çıkarmadan güvenli aydınlatma sağlar.' },
+
+  // 4. BARINMA, GİYİM VE ISI KORUMASI (8 MADDE)
+  { id: 'blanket', cat: 'barinma-giyim', prio: 'critical', dynamicQty: 'persons', title: 'Isı Yansıtıcı Termal Koruma Battaniyesi (Her Birey İçin)', detail: 'Avuç içi kadar yer kaplar, vücut ısısının %85’ini koruyarak soğuk şokunu ve donmayı önler.' },
+  { id: 'raincoat', cat: 'barinma-giyim', prio: 'critical', dynamicQty: 'persons', title: 'Su ve Rüzgâr Geçirmez Başlıklı Yağmurluk', detail: 'Yağışlı havada ıslanarak vücut ısısının hızla düşmesini engelleyen dayanıklı yağmurluk.' },
+  { id: 'boots', cat: 'barinma-giyim', prio: 'critical', title: 'Kalın Tabanlı Sağlam Kapalı Ayakkabı veya Bot', detail: 'Kırık cam, çivi ve moloz üzerinde ayak tabanını koruyan sağlam ayakkabı.' },
+  { id: 'thermal_wear', cat: 'barinma-giyim', prio: 'essential', title: 'Mevsime Uygun Yedek İç Çamaşırı ve Termal İçlik Takımı', detail: 'Hava alabilen, hızlı kuruyan pamuklu/termal yedek kıyafetler (kilitli poşette).' },
+  { id: 'wool_socks', cat: 'barinma-giyim', prio: 'essential', title: 'En Az 2 Çift Kalın Yün veya Termal Çorap', detail: 'Islak ayak kaynaklı ısı kaybını ve soğuk ısırmasını önlemek için kuru yedek çoraplar.' },
+  { id: 'beanie_neck', cat: 'barinma-giyim', prio: 'essential', title: 'Bere, Boyunluk ve Kışlık Eldiven', detail: 'Vücut ısısının büyük bölümü baş ve boyun bölgesinden kaybedildiği için hayati koruma sağlar.' },
+  { id: 'sleeping_bag', cat: 'barinma-giyim', prio: 'essential', title: 'Hafif Uyku Tulumu veya Yün/Polar Battaniye', detail: 'Toplanma alanında ilk geceyi güvenli ve sıcak geçirmek için katlanabilir uyku tulumu.' },
+  { id: 'tarp_shelter', cat: 'barinma-giyim', prio: 'essential', title: 'Su Geçirmez Koruyucu Örtü (Branda) ve Yer Yalıtım Minderi', detail: 'Yağmurdan korunaklı geçici gölgelik kurmak veya soğuk zeminden yalıtım sağlamak için.' },
+
+  // 5. ARAÇ-GEREÇ, TEKNİK VE ENKAZ GÜVENLİĞİ (9 MADDE)
+  { id: 'work_gloves', cat: 'arac-guvenlik', prio: 'critical', title: 'Kesilmeye Dayanıklı Kalın İş ve Enkaz Eldiveni', detail: 'Cam kırıkları, keskin metaller ve moloz kaldırırken elleri ağır yaralanmalardan korur.' },
+  { id: 'dust_masks', cat: 'arac-guvenlik', prio: 'critical', dynamicQty: 'masks', title: 'Yüksek Korumalı Toz ve Duman Maskesi (Kişi Başı En Az 3 Adet)', detail: 'Yıkım sonrası yoğun beton tozu, asbest ve dumandan akciğerleri korumak için filtreli maske.' },
+  { id: 'multitool', cat: 'arac-guvenlik', prio: 'critical', title: 'Çok Amaçlı Çakı ve Pense Takımı', detail: 'Kesme, vidalama, tel bükme ve acil mekanik müdahaleler için katlanır çelik el aleti.' },
+  { id: 'valve_wrench', cat: 'arac-guvenlik', prio: 'critical', title: 'Doğalgaz ve Su Ana Vanalarını Kapatma Anahtarı (Kurbağacık)', detail: 'Tahliye öncesi ikincil yangın ve su baskınını önlemek için sayaç vanalarına uygun ayarlı anahtar.' },
+  { id: 'duct_tape_rope', cat: 'arac-guvenlik', prio: 'essential', title: 'Güçlü Tamir Bandı ve 10 Metre Dayanıklı Örgü İp', detail: 'Yırtık onarımı, barınak kurma, eşya sabitleme ve acil kırık sabitleme işleri için.' },
+  { id: 'fire_starter', cat: 'arac-guvenlik', prio: 'essential', title: 'Su Geçirmez Kibrit veya Rüzgâr Çakmağı (Yalnızca Açık Alan)', detail: 'UYARI: Gaz kaçağı olmadığından %100 emin olunan güvenli açık alanda ısınma/su kaynatma için.' },
+  { id: 'heavy_bags', cat: 'arac-guvenlik', prio: 'essential', title: 'Büyük Boy Kalın Çöp Torbaları ve Kilitli Poşetler', detail: 'Eşyaları sudan korumak, rüzgârlık yapmak ve atıkları sağlıklı biçimde yalıtmak için.' },
+  { id: 'notebook_pencil', cat: 'arac-guvenlik', prio: 'essential', title: 'Küçük Not Defteri, Kurşun Kalem ve Silinmez Keçeli Kalem', detail: 'Kurşun kalem ıslansa da yazar; kapıya tahliye notu veya yaralı müdahale saati yazmak için.' },
+  { id: 'mini_extinguisher', cat: 'arac-guvenlik', prio: 'essential', title: 'Ev Çıkışında ve Araçta Yangın Söndürme Tüpü Kontrolü', detail: 'Basınç göstergesi yeşil alanda olan çok maksatlı kuru kimyevi tozlu veya CO₂ yangın söndürücü.' },
+
+  // 6. TEMİZLİK VE SAĞLIKLI YAŞAM (7 MADDE)
+  { id: 'sanitizer', cat: 'hijyen', prio: 'critical', title: 'Alkol Bazlı El Temizleme Sıvısı ve 80 Derece Kolonya', detail: 'Susuz ortamda el temizliği sağlayarak salgın hastalık riskini düşürür.' },
+  { id: 'wet_wipes', cat: 'hijyen', prio: 'critical', title: 'Mikrop Karşıtı Islak Mendil ve Kuru Cep Mendilleri', detail: 'Su kısıtlılığında vücut ve yüzey temizliği için büyük paket kapaklı ıslak mendil.' },
+  { id: 'toilet_paper', cat: 'hijyen', prio: 'critical', title: 'Tuvalet Kâğıdı (Rulosu Çıkarılıp Kilitli Poşette Yassılaştırılmış)', detail: 'Karton rulosu çıkarıldığında çantada yarı yarıya az yer kaplar ve ıslanmaz.' },
+  { id: 'soap_towel', cat: 'hijyen', prio: 'essential', title: 'Kalıp/Sıvı Sabun ve Hızlı Kuruyan Seyahat Havlusu', detail: 'Az suyla köpüren sabun ve hafif, hızlı kuruyan küçük havlu.' },
+  { id: 'dental_care', cat: 'hijyen', prio: 'essential', title: 'Taşınabilir Diş Fırçası ve Diş Macunu', detail: 'Uzun süreli barınma koşullarında ağız içi enfeksiyonları önlemek için.' },
+  { id: 'feminine_care', cat: 'hijyen', prio: 'essential', title: 'Kadın Özel Gün Ürünleri ve Kişisel Bakım Malzemeleri', detail: 'Afet koşullarında erişimi en zor olabilen temel hijyenik ped ve günlük bakım yedekleri.' },
+  { id: 'portable_waste', cat: 'hijyen', prio: 'essential', title: 'Sızdırmaz Atık/Tuvalet Torbaları ve Emici Talaş/Kum', detail: 'Kanalizasyon altyapısı hasar gördüğünde salgın hastalıkları önleyen yalıtımlı atık poşetleri.' },
+
+  // 7. RESMİ BELGELER, NAKİT VE AİLE AFET PLANI (7 MADDE)
+  { id: 'id_copies', cat: 'evrak-plan', prio: 'critical', title: 'Su Geçirmez Dosyada Kimlik, Ehliyet ve Pasaport Fotokopileri', detail: 'Tüm aile bireylerinin resmi kimlik belgelerinin okunaklı kopyaları.' },
+  { id: 'medical_cards', cat: 'evrak-plan', prio: 'critical', title: 'Kan Grubu, Alerji, Kronik Hastalık ve İlaç Bilgi Kartları', detail: 'Bilinç kaybı durumunda sağlık ekiplerinin doğru müdahale yapabilmesi için yazılı tıbbi kart.' },
+  { id: 'cash_money', cat: 'evrak-plan', prio: 'critical', title: 'Küçük Banknotlar Hâlinde Nakit Para ve Bozuk Para', detail: 'Elektrik kesintisinde bankamatikler ve kartlı ödeme cihazları çalışmayacağı için nakit bulundurun.' },
+  { id: 'plan_contacts', cat: 'evrak-plan', prio: 'critical', title: 'Aile Afet Toplanma Alanı Haritası ve Şehir Dışı İrtibat Kartı', detail: 'e-Devlet üzerinden öğrenilmiş 1. ve 2. toplanma alanı adresleri ile şehir dışı ortak irtibat numarası.' },
+  { id: 'deeds_dask', cat: 'evrak-plan', prio: 'essential', title: 'DASK Poliçesi, Tapu, Araç Ruhsatı Kopyaları ve Şifreli Taşınabilir Bellek', detail: 'Önemli evrakların basılı fotokopileri ve taranmış yedekleri.' },
+  { id: 'family_photos', cat: 'evrak-plan', prio: 'essential', title: 'Aile Bireylerinin Güncel Basılı Fotoğrafları', detail: 'Telefon şarjı bittiğinde kayıp yakınlarınızı görevlilere tarif edebilmek için arkası yazılı fotoğraflar.' },
+  { id: 'spare_keys', cat: 'evrak-plan', prio: 'essential', title: 'Ev ve Araç Yedek Anahtarları', detail: 'Acil çıkışta anahtar arama süresi kaybetmemek için çanta içinde sabitlenmiş yedek anahtar.' },
+
+  // 8. ÖZEL GRUPLAR: BEBEK, YAŞLI, ÖZEL GEREKSİNİM VE CAN DOSTLARIMIZ (8 MADDE)
+  { id: 'baby_food', cat: 'ozel-gruplar', prio: 'special', special: 'hasBaby', title: 'Bebek Maması, Hazır Sıvı Mama, Biberon ve Emzik', detail: 'Anne sütü almayan veya ek gıdadaki bebekler için en az 3–5 günlük steril beslenme stoku.' },
+  { id: 'baby_diapers', cat: 'ozel-gruplar', prio: 'special', special: 'hasBaby', title: 'Bebek Bezi, Pişik Kremi ve Bebek Islak Mendili', detail: 'Bebeğin ayına uygun yeterli sayıda bez (6 ayda bir beden büyümesine göre güncellenmeli).' },
+  { id: 'child_comfort', cat: 'ozel-gruplar', prio: 'special', special: 'hasBaby', title: 'Çocuk İletişim Bilekliği ve Moral İçin Küçük Oyuncak/Boyama', detail: 'Çocuğun koluna/cebine aile iletişim kartı ile afet stresini azaltacak sevdiği küçük bir eşya.' },
+  { id: 'spare_glasses', cat: 'ozel-gruplar', prio: 'special', special: 'hasSenior', title: 'Sert Kılıfında Yedek Numaralı Gözlük veya Lens Takımı', detail: 'Ana gözlük kırıldığında tahliye ve güvenli hareket için sert kutuda yedek gözlük.' },
+  { id: 'hearing_aid', cat: 'ozel-gruplar', prio: 'special', special: 'hasSenior', title: 'İşitme Cihazı Yedek Pilleri ve Koruma Kutusu', detail: 'Uyarı anonslarını ve kurtarma ekiplerini duyabilmek için uzun ömürlü yedek işitme cihazı pilleri.' },
+  { id: 'medical_reports', cat: 'ozel-gruplar', prio: 'special', special: 'hasChronic', title: 'Tıbbi Durum Raporu, Engelli Raporu ve Cihaz Yedekleri', detail: 'Şeker ölçüm çubukları veya kullanılan tıbbi cihazların batarya ve sarf malzemesi yedekleri.' },
+  { id: 'pet_food_bowl', cat: 'ozel-gruplar', prio: 'special', special: 'hasPet', title: 'Can Dostlarımız İçin 3–5 Günlük Kuru/Yaş Mama ve Katlanır Kap', detail: 'Kedi, köpek veya kuşunuz için kapalı pakette mama, ek su payı ve katlanır mama-su kabı.' },
+  { id: 'pet_carrier', cat: 'ozel-gruplar', prio: 'special', special: 'hasPet', title: 'Evcil Hayvan Taşıma Çantası, Yedek Tasma ve Aşı Karnesi', detail: 'Panik hâlindeki hayvanların kaçıp kaybolmasını önleyen güvenli taşıma kutusu ve iletişim künyeli tasma.' }
 ];
 
 // KVKK VE HUKUKİ BELGE METİNLERİ
@@ -466,19 +589,19 @@ const LEGAL_DOCUMENTS = {
   `,
   gizlilik: `
     <h3>2. Gizlilik ve Veri Güvenliği Politikası</h3>
-    <p>TAGEP TV, “Tasarımdan İtibaren Gizlilik” (Privacy by Design) ilkesiyle tamamen istemci taraflı (statik ve şeffaf) mimari üzerinde çalışır.</p>
+    <p>TAGEP TV, “Tasarımdan İtibaren Gizlilik” ilkesiyle tamamen kullanıcı cihazı üzerinde çalışan şeffaf mimariye sahiptir.</p>
     <ul>
       <li><strong>Arka Plan Takipçisi Yoktur:</strong> Sitemizde üçüncü taraf reklam pikselleri, gizli parmak izi izleyicileri veya davranışsal reklam yazılımları kesinlikle yer almaz.</li>
-      <li><strong>Yerel Cihaz Saklaması (LocalStorage):</strong> Afet çantası kontrol listenizdeki işaretlemeler ve gizlilik tercihleriniz sunucularımıza gönderilmez; yalnızca kendi telefonunuzun veya bilgisayarınızın tarayıcı hafızasında tutulur.</li>
-      <li><strong>Tek Tuşla Veri Silme:</strong> Üst menüdeki <em>“Gizlilik”</em> butonuna tıklayıp <em>“Verilerimi Sil”</em> seçeneğini kullanarak cihazınızdaki tüm kayıtlı tercihleri anında sıfırlayabilirsiniz.</li>
+      <li><strong>Yerel Tarayıcı Hafızası:</strong> Afet çantası kontrol listenizdeki işaretlemeler ve gizlilik tercihleriniz sunucularımıza gönderilmez; yalnızca kendi telefonunuzun veya bilgisayarınızın tarayıcı hafızasında tutulur.</li>
+      <li><strong>Tek Tuşla Veri Silme:</strong> Üst menüdeki <em>“Gizlilik”</em> düğmesine tıklayıp <em>“Verilerimi Sil”</em> seçeneğini kullanarak cihazınızdaki tüm kayıtlı tercihleri anında sıfırlayabilirsiniz.</li>
     </ul>
   `,
   cerez: `
-    <h3>3. Çerez (Cookie) ve YouTube (Nocookie) Video Politikası</h3>
+    <h3>3. Çerez ve Çerezsiz Korumalı Video Politikası</h3>
     <p>Eğitim videolarımız resmi <strong>İsmet MACİT (@ismetmacit7776)</strong> YouTube eğitim kanalından doğrudan çekilerek gösterilmektedir.</p>
     <ul>
-      <li><strong>Gizliliği Artırılmış Mod (youtube-nocookie.com):</strong> Sitemizdeki tüm gömülü oynatıcılar standart YouTube alanı yerine Google’ın gizliliği artırılmış <code>https://www.youtube-nocookie.com</code> alan adını kullanır.</li>
-      <li><strong>İsteğe Bağlı Video Yükleme Kontrolü:</strong> Gizlilik Kontrol Merkezi'nden YouTube oynatıcı iznini kapatmanız durumunda hiçbir dış video çerçevesi otomatik yüklenmez; her videonun yerinde onay kalkanı gösterilir.</li>
+      <li><strong>Çerezsiz Gizlilik Korumalı Mod:</strong> Sitemizdeki tüm gömülü oynatıcılar standart izleme çerezleri yerine gizliliği artırılmış çerezsiz oynatıcı altyapısını kullanır.</li>
+      <li><strong>İsteğe Bağlı Video Yükleme Kontrolü:</strong> Gizlilik Kontrol Merkezi'nden video oynatıcı iznini kapatmanız durumunda hiçbir dış video çerçevesi otomatik yüklenmez; her videonun yerinde onay kalkanı gösterilir.</li>
     </ul>
   `,
   kullanim: `
@@ -602,7 +725,10 @@ function savePrivacyPreferencesFromModal() {
   privacyPrefs.youtubeEmbed = ytChk ? ytChk.checked : true;
   privacyPrefs.functionalStorage = fnChk ? fnChk.checked : true;
   if (!privacyPrefs.functionalStorage) {
-    try { localStorage.removeItem(KIT_STORAGE_KEY); } catch (e) {}
+    try {
+      localStorage.removeItem(KIT_STORAGE_KEY);
+      localStorage.removeItem(KIT_META_STORAGE_KEY);
+    } catch (e) {}
   }
   persistPrivacyPreferences();
   closePrivacySettingsModal();
@@ -620,7 +746,10 @@ function acceptAllPrivacyConsent() {
 
 function rejectOptionalPrivacyConsent() {
   privacyPrefs = { decided: true, youtubeEmbed: false, functionalStorage: false };
-  try { localStorage.removeItem(KIT_STORAGE_KEY); } catch (e) {}
+  try {
+    localStorage.removeItem(KIT_STORAGE_KEY);
+    localStorage.removeItem(KIT_META_STORAGE_KEY);
+  } catch (e) {}
   persistPrivacyPreferences();
   closePrivacySettingsModal();
   refreshAllActivePlayers();
@@ -631,6 +760,7 @@ function wipeAllLocalUserData() {
   try {
     localStorage.removeItem(PRIVACY_STORAGE_KEY);
     localStorage.removeItem(KIT_STORAGE_KEY);
+    localStorage.removeItem(KIT_META_STORAGE_KEY);
   } catch (e) {}
   privacyPrefs = { decided: false, youtubeEmbed: false, functionalStorage: false };
   closePrivacySettingsModal();
@@ -950,7 +1080,7 @@ function syncToLiveBroadcast() {
   if (currentPage !== 'home') {
     showPage('home');
   }
-  showToast(`7/24 Canlı Yayın Kuşağına senkronlandı: ${slot.video.title}`);
+  showToast(`7/24 Canlı Yayın Kuşağına geçildi: ${slot.video.title}`);
 }
 
 function selectVideoOnHeroStage(videoId) {
@@ -1224,7 +1354,7 @@ function renderSelectedSeriesDetails() {
   if (titleEl) titleEl.textContent = sr.title;
   if (subEl) subEl.textContent = sr.subtitle;
   if (cntBadge) cntBadge.textContent = `${episodes.length} Bölüm`;
-  if (listTot) listTot.textContent = `${episodes.length} Video`;
+  if (listTot) listTot.textContent = `${episodes.length} Eğitim`;
 
   if (listEl) {
     listEl.innerHTML = episodes.map((ep, i) => `
@@ -1364,7 +1494,50 @@ function watchModalVideoOnMainStage() {
   selectVideoOnHeroStage(id);
 }
 
-// 8. AFET VE ACİL DURUM ÇANTASI KONTROL LİSTESİ
+// 8. KAPSAMLI HİLALLİ AFET VE ACİL DURUM ÇANTASI PLANLAYICISI MOTORU
+let kitActiveCategory = 'all';
+let kitStatusFilter = 'all';
+let kitSearchQuery = '';
+let kitMetaState = {
+  adults: 2,
+  children: 0,
+  days: 3,
+  hasBaby: false,
+  hasChronic: false,
+  hasSenior: false,
+  hasPet: false,
+  lastCheckIso: '',
+  customItems: []
+};
+
+function loadKitMetaState() {
+  if (!privacyPrefs.functionalStorage) return;
+  try {
+    const raw = localStorage.getItem(KIT_META_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      kitMetaState = {
+        adults: Math.min(12, Math.max(1, Number(parsed.adults) || 2)),
+        children: Math.min(10, Math.max(0, Number(parsed.children) || 0)),
+        days: [3, 5, 7].includes(Number(parsed.days)) ? Number(parsed.days) : 3,
+        hasBaby: Boolean(parsed.hasBaby),
+        hasChronic: Boolean(parsed.hasChronic),
+        hasSenior: Boolean(parsed.hasSenior),
+        hasPet: Boolean(parsed.hasPet),
+        lastCheckIso: String(parsed.lastCheckIso || ''),
+        customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
+      };
+    }
+  } catch (e) {}
+}
+
+function persistKitMetaState() {
+  if (!privacyPrefs.functionalStorage) return;
+  try {
+    localStorage.setItem(KIT_META_STORAGE_KEY, JSON.stringify(kitMetaState));
+  } catch (e) {}
+}
+
 function readSavedKitState() {
   if (!privacyPrefs.functionalStorage) return {};
   try {
@@ -1374,31 +1547,245 @@ function readSavedKitState() {
   }
 }
 
-function renderEmergencyKitChecklist() {
-  const grid = document.getElementById('emergencyKitGrid');
-  if (!grid) return;
-  const saved = readSavedKitState();
-  let doneCount = 0;
+function getAllActiveKitItems() {
+  const customMapped = (kitMetaState.customItems || []).map(c => ({
+    id: c.id,
+    cat: 'ozel-eklenen',
+    prio: 'essential',
+    title: c.title,
+    detail: c.detail || 'Sizin eklediğiniz kişisel afet çantası malzemesi.',
+    isCustom: true
+  }));
+  return [...EMERGENCY_KIT_ITEMS, ...customMapped];
+}
 
-  grid.innerHTML = EMERGENCY_KIT_ITEMS.map(item => {
-    const checked = Boolean(saved[item.id]);
-    if (checked) doneCount++;
-    return `
-      <label class="chk-item ${checked ? 'done' : ''}">
-        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleKitChecklistItem('${item.id}', this.checked)">
-        <div>
-          <div style="font-weight:700;font-size:14px;color:#fff;margin-bottom:3px">${escapeHtml(item.title)}</div>
-          <div style="font-size:12.2px;color:var(--text2);line-height:1.45">${escapeHtml(item.detail)}</div>
-        </div>
-      </label>
+function getDynamicItemTitle(item) {
+  const persons = Math.max(1, kitMetaState.adults + kitMetaState.children);
+  const days = kitMetaState.days || 3;
+  if (item.dynamicQty === 'water') {
+    const totalLiters = (kitMetaState.adults * 4 + kitMetaState.children * 3 + (kitMetaState.hasPet ? 1 : 0)) * days;
+    return `${item.title} (Haneniz İçin: ${totalLiters} Litre)`;
+  }
+  if (item.dynamicQty === 'meals') {
+    const totalMeals = persons * days * 2;
+    return `${item.title} (En Az ${totalMeals} Hazır Öğün / Konserve)`;
+  }
+  if (item.dynamicQty === 'persons') {
+    return `${item.title} (${persons} Adet)`;
+  }
+  if (item.dynamicQty === 'masks') {
+    return `${item.title} (Toplam ${persons * 3} Adet)`;
+  }
+  return item.title;
+}
+
+function renderKitCalculatorAndHeader(doneCount, totalCount) {
+  const adEl = document.getElementById('kitAdultsVal');
+  const chEl = document.getElementById('kitChildrenVal');
+  const daySel = document.getElementById('kitDaysSelect');
+  const tbBaby = document.getElementById('kitToggleBaby');
+  const tbChr = document.getElementById('kitToggleChronic');
+  const tbSen = document.getElementById('kitToggleSenior');
+  const tbPet = document.getElementById('kitTogglePet');
+
+  if (adEl) adEl.textContent = String(kitMetaState.adults);
+  if (chEl) chEl.textContent = String(kitMetaState.children);
+  if (daySel) daySel.value = String(kitMetaState.days);
+  if (tbBaby) tbBaby.checked = Boolean(kitMetaState.hasBaby);
+  if (tbChr) tbChr.checked = Boolean(kitMetaState.hasChronic);
+  if (tbSen) tbSen.checked = Boolean(kitMetaState.hasSenior);
+  if (tbPet) tbPet.checked = Boolean(kitMetaState.hasPet);
+
+  const persons = Math.max(1, kitMetaState.adults + kitMetaState.children);
+  const days = kitMetaState.days || 3;
+  const drinkWater = (kitMetaState.adults * 2.5 + kitMetaState.children * 2 + (kitMetaState.hasPet ? 0.8 : 0)) * days;
+  const hygieneWater = (kitMetaState.adults * 1.5 + kitMetaState.children * 1 + (kitMetaState.hasPet ? 0.2 : 0)) * days;
+  const totalWater = Math.ceil(drinkWater + hygieneWater);
+  const totalMeals = persons * days * 3;
+  const totalKcal = (kitMetaState.adults * 2000 + kitMetaState.children * 1400) * days;
+  const recommendedBags = Math.max(1, kitMetaState.adults);
+
+  const metricsEl = document.getElementById('kitCalculatedMetrics');
+  if (metricsEl) {
+    metricsEl.innerHTML = `
+      <div class="kit-metric-box">
+        <div class="kit-metric-lbl">Toplam Su İhtiyacı (${days} Gün)</div>
+        <div class="kit-metric-val" style="color:#38BDF8">${totalWater} Litre</div>
+        <div class="kit-metric-sub">${drinkWater.toFixed(0)} L içme suyu + ${hygieneWater.toFixed(0)} L temel temizlik/kullanım payı</div>
+      </div>
+      <div class="kit-metric-box">
+        <div class="kit-metric-lbl">Beslenme ve Enerji Stoku</div>
+        <div class="kit-metric-val" style="color:var(--gold)">${totalMeals} Öğün</div>
+        <div class="kit-metric-sub">Yaklaşık ${totalKcal.toLocaleString('tr-TR')} kalori bozulmayan konserve, kuruyemiş ve enerji besini</div>
+      </div>
+      <div class="kit-metric-box">
+        <div class="kit-metric-lbl">Kişisel Koruyucu Donanım</div>
+        <div class="kit-metric-val" style="color:var(--green)">${persons}’er Takım</div>
+        <div class="kit-metric-sub">${persons} afet düdüğü, ${persons} termal battaniye, ${persons} kafa lambası, ${persons * 3} toz maskesi</div>
+      </div>
+      <div class="kit-metric-box">
+        <div class="kit-metric-lbl">Önerilen Çanta Dağılımı</div>
+        <div class="kit-metric-val" style="color:var(--sky-light)">${recommendedBags} Sırt Çantası</div>
+        <div class="kit-metric-sub">Tek ağır valiz yerine yetişkin başına 8–12 kg’ı aşmayan su geçirmez sırt çantası</div>
+      </div>
     `;
-  }).join('');
+  }
 
-  const pct = Math.round((doneCount / EMERGENCY_KIT_ITEMS.length) * 100);
+  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
   const bar = document.getElementById('kitProgressBar');
   const lbl = document.getElementById('kitProgressLabel');
+  const cntEl = document.getElementById('kitCountSummary');
+  const badgeEl = document.getElementById('kitReadinessBadge');
+  const checkTxt = document.getElementById('kitLastCheckText');
+
   if (bar) bar.style.width = `${pct}%`;
   if (lbl) lbl.textContent = `%${pct}`;
+  if (cntEl) cntEl.textContent = `${doneCount} / ${totalCount} Malzeme Hazır`;
+
+  if (badgeEl) {
+    if (pct === 0) {
+      badgeEl.textContent = 'Henüz Başlanmadı';
+      badgeEl.className = 'tag';
+    } else if (pct < 40) {
+      badgeEl.textContent = 'Başlangıç Aşaması';
+      badgeEl.className = 'tag gold';
+    } else if (pct < 75) {
+      badgeEl.textContent = 'İyi Seviye • Eksikleri Tamamlayın';
+      badgeEl.className = 'tag primary';
+    } else if (pct < 100) {
+      badgeEl.textContent = 'Çok İyi • Neredeyse Tamam';
+      badgeEl.className = 'tag green';
+    } else {
+      badgeEl.textContent = 'Tam Hazır • Örnek Afet Gönüllüsü';
+      badgeEl.className = 'tag green';
+    }
+  }
+
+  if (checkTxt) {
+    if (kitMetaState.lastCheckIso) {
+      const d = new Date(kitMetaState.lastCheckIso);
+      const next = new Date(d.getTime());
+      next.setMonth(next.getMonth() + 6);
+      const fmt = (dt) => dt.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+      checkTxt.textContent = `Son Kontrol: ${fmt(d)} • Sonraki Yenileme: ${fmt(next)}`;
+    } else {
+      checkTxt.textContent = '6 Aylık Son Kullanma Kontrolü: Henüz Kaydedilmedi';
+    }
+  }
+}
+
+function renderEmergencyKitChecklist() {
+  const sectionsWrap = document.getElementById('emergencyKitSectionsWrap');
+  const catTabsEl = document.getElementById('kitCategoryTabsRow');
+  if (!sectionsWrap) return;
+
+  const saved = readSavedKitState();
+  const allItems = getAllActiveKitItems();
+  const totalCount = allItems.length;
+  const doneCount = allItems.filter(it => Boolean(saved[it.id])).length;
+
+  renderKitCalculatorAndHeader(doneCount, totalCount);
+
+  const allCategories = [...EMERGENCY_KIT_CATEGORIES];
+  if ((kitMetaState.customItems || []).length > 0) {
+    allCategories.push({
+      id: 'ozel-eklenen',
+      title: '9. Kişisel Ek Malzemelerim',
+      iconHtml: '<i class="fa-solid fa-star" style="color:var(--gold)"></i>',
+      desc: 'Kendi ihtiyacınıza göre çantanıza özel olarak eklediğiniz malzemeler.'
+    });
+  }
+
+  if (catTabsEl) {
+    const tabsHtml = [
+      `<button type="button" class="cat-filter-pill ${kitActiveCategory === 'all' ? 'active' : ''}" onclick="setKitActiveCategory('all')">Tüm Kategoriler (${totalCount})</button>`,
+      ...allCategories.map(cat => {
+        const cItems = allItems.filter(i => i.cat === cat.id);
+        const cDone = cItems.filter(i => Boolean(saved[i.id])).length;
+        const shortName = cat.title.replace(/^\d+\.\s*/, '');
+        return `<button type="button" class="cat-filter-pill ${kitActiveCategory === cat.id ? 'active' : ''}" onclick="setKitActiveCategory('${cat.id}')">${escapeHtml(shortName)} (${cDone}/${cItems.length})</button>`;
+      })
+    ];
+    catTabsEl.innerHTML = tabsHtml.join('');
+  }
+
+  const q = kitSearchQuery.toLocaleLowerCase('tr-TR');
+  const activeSpecialKeys = {
+    hasBaby: kitMetaState.hasBaby,
+    hasChronic: kitMetaState.hasChronic,
+    hasSenior: kitMetaState.hasSenior,
+    hasPet: kitMetaState.hasPet
+  };
+
+  const renderedSections = [];
+  allCategories.forEach(cat => {
+    if (kitActiveCategory !== 'all' && kitActiveCategory !== cat.id) return;
+    const catAll = allItems.filter(i => i.cat === cat.id);
+    const catDoneCount = catAll.filter(i => Boolean(saved[i.id])).length;
+
+    const filtered = catAll.filter(item => {
+      const isChecked = Boolean(saved[item.id]);
+      if (kitStatusFilter === 'missing' && isChecked) return false;
+      if (kitStatusFilter === 'done' && !isChecked) return false;
+      if (kitStatusFilter === 'critical' && item.prio !== 'critical' && !(item.special && activeSpecialKeys[item.special])) return false;
+      if (q) {
+        const hay = `${item.title} ${item.detail}`.toLocaleLowerCase('tr-TR');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) return;
+
+    const cardsHtml = filtered.map(item => {
+      const checked = Boolean(saved[item.id]);
+      const isHighlightedSpecial = item.special && activeSpecialKeys[item.special];
+      let prioBadge = '<span class="kit-prio-badge kit-prio-essential">Önemli</span>';
+      if (item.prio === 'critical' || isHighlightedSpecial) {
+        prioBadge = `<span class="kit-prio-badge kit-prio-critical">${isHighlightedSpecial ? 'Haneniz İçin Kritik' : 'Hayati Öncelik'}</span>`;
+      } else if (item.prio === 'special') {
+        prioBadge = '<span class="kit-prio-badge kit-prio-special">Özel Grup</span>';
+      }
+
+      return `
+        <label class="chk-item ${checked ? 'done' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleKitChecklistItem('${item.id}', this.checked)">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <span style="font-weight:700;font-size:13.8px;color:#fff;line-height:1.3">${escapeHtml(getDynamicItemTitle(item))}</span>
+              <div style="display:flex;align-items:center;gap:6px">
+                ${prioBadge}
+                ${item.isCustom ? `<button type="button" class="kit-del-btn" onclick="event.preventDefault(); deleteCustomKitItem('${item.id}')" title="Sil">✕</button>` : ''}
+              </div>
+            </div>
+            <div style="font-size:12.1px;color:var(--text2);line-height:1.48">${escapeHtml(item.detail)}</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+
+    renderedSections.push(`
+      <div class="kit-cat-section">
+        <div class="kit-cat-header">
+          <div>
+            <h3 class="kit-cat-title">${cat.iconHtml} <span>${escapeHtml(cat.title)}</span></h3>
+            <p style="font-size:12.5px;color:var(--text2);margin-top:3px">${escapeHtml(cat.desc)}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="tag ${catDoneCount === catAll.length ? 'green' : 'primary'}">${catDoneCount} / ${catAll.length} Hazır</span>
+            <button type="button" class="sec-link" onclick="markEntireKitCategory('${cat.id}', ${catDoneCount < catAll.length})">
+              ${catDoneCount < catAll.length ? 'Tümünü İşaretle' : 'İşaretleri Kaldır'}
+            </button>
+          </div>
+        </div>
+        <div class="checklist-grid">${cardsHtml}</div>
+      </div>
+    `);
+  });
+
+  sectionsWrap.innerHTML = renderedSections.length > 0
+    ? renderedSections.join('')
+    : `<div class="cp-card" style="text-align:center;color:var(--text2)">Seçtiğiniz filtreye uygun malzeme bulunamadı. <button type="button" class="sec-link" style="margin-left:8px" onclick="setKitStatusFilter('all'); setKitActiveCategory('all');">Tümünü Göster</button></div>`;
 }
 
 function toggleKitChecklistItem(itemId, checked) {
@@ -1410,10 +1797,147 @@ function toggleKitChecklistItem(itemId, checked) {
   renderEmergencyKitChecklist();
 }
 
-function resetEmergencyKitChecklist() {
-  try { localStorage.removeItem(KIT_STORAGE_KEY); } catch (e) {}
+function markEntireKitCategory(catId, shouldCheck) {
+  const saved = readSavedKitState();
+  getAllActiveKitItems().forEach(item => {
+    if (item.cat === catId) {
+      saved[item.id] = Boolean(shouldCheck);
+    }
+  });
+  if (privacyPrefs.functionalStorage) {
+    try { localStorage.setItem(KIT_STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+  }
   renderEmergencyKitChecklist();
-  showToast('Afet çantası kontrol listesi sıfırlandı.');
+  showToast(shouldCheck ? 'Kategorideki tüm malzemeler hazır olarak işaretlendi.' : 'Kategori işaretleri kaldırıldı.');
+}
+
+function updateKitProfileCount(field, delta) {
+  if (field === 'adults') {
+    kitMetaState.adults = Math.min(12, Math.max(1, kitMetaState.adults + delta));
+  } else if (field === 'children') {
+    kitMetaState.children = Math.min(10, Math.max(0, kitMetaState.children + delta));
+  }
+  persistKitMetaState();
+  renderEmergencyKitChecklist();
+}
+
+function updateKitProfileDays(val) {
+  const d = Number(val);
+  kitMetaState.days = [3, 5, 7].includes(d) ? d : 3;
+  persistKitMetaState();
+  renderEmergencyKitChecklist();
+}
+
+function toggleKitSpecialGroup(key, checked) {
+  kitMetaState[key] = Boolean(checked);
+  persistKitMetaState();
+  renderEmergencyKitChecklist();
+}
+
+function setKitActiveCategory(catId) {
+  kitActiveCategory = catId;
+  renderEmergencyKitChecklist();
+}
+
+function setKitStatusFilter(statusKey) {
+  kitStatusFilter = statusKey;
+  document.querySelectorAll('#kitStatusFilterRow .cat-filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.kstatus === statusKey);
+  });
+  renderEmergencyKitChecklist();
+}
+
+function setKitSearchQuery(query) {
+  kitSearchQuery = String(query || '').trim();
+  renderEmergencyKitChecklist();
+}
+
+function recordKitInspectionToday() {
+  kitMetaState.lastCheckIso = new Date().toISOString();
+  persistKitMetaState();
+  renderEmergencyKitChecklist();
+  showToast('Bugünkü kontrol tarihiniz kaydedildi. 6 ay sonra su, gıda, pil ve ilaç son kullanma tarihlerini yenileyin.');
+}
+
+function addCustomKitItem(ev) {
+  ev.preventDefault();
+  const titleInp = document.getElementById('customKitTitle');
+  const detailInp = document.getElementById('customKitDetail');
+  const title = titleInp ? titleInp.value.trim() : '';
+  const detail = detailInp ? detailInp.value.trim() : '';
+  if (!title) return;
+
+  const newId = 'custom_' + Date.now();
+  kitMetaState.customItems = kitMetaState.customItems || [];
+  kitMetaState.customItems.push({
+    id: newId,
+    title,
+    detail: detail || 'Kişisel ek malzeme'
+  });
+  persistKitMetaState();
+  if (titleInp) titleInp.value = '';
+  if (detailInp) detailInp.value = '';
+  kitActiveCategory = 'all';
+  renderEmergencyKitChecklist();
+  showToast(`“${title}” afet çantası listenize eklendi.`);
+}
+
+function deleteCustomKitItem(itemId) {
+  kitMetaState.customItems = (kitMetaState.customItems || []).filter(i => i.id !== itemId);
+  const saved = readSavedKitState();
+  delete saved[itemId];
+  if (privacyPrefs.functionalStorage) {
+    try { localStorage.setItem(KIT_STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+  persistKitMetaState();
+  renderEmergencyKitChecklist();
+  showToast('Özel malzeme listeden kaldırıldı.');
+}
+
+function copyMissingKitItems() {
+  const saved = readSavedKitState();
+  const missing = getAllActiveKitItems().filter(i => !saved[i.id]);
+  if (missing.length === 0) {
+    showToast('Harika! Afet çantanızda eksik malzeme kalmadı.');
+    return;
+  }
+  const lines = [
+    `TAGEP Afet ve Acil Durum Çantası Eksik Listesi (${missing.length} Malzeme):`,
+    ...missing.map((m, idx) => `${idx + 1}. ${getDynamicItemTitle(m)}`)
+  ].join('\n');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines).then(() => {
+      showToast(`${missing.length} eksik malzeme alışveriş listesi olarak panoya kopyalandı!`);
+    }).catch(() => {
+      showToast('Kopyalama izni verilemedi, Yazdır düğmesini kullanabilirsiniz.');
+    });
+  }
+}
+
+function resetEmergencyKitChecklist() {
+  try {
+    localStorage.removeItem(KIT_STORAGE_KEY);
+    localStorage.removeItem(KIT_META_STORAGE_KEY);
+  } catch (e) {}
+  kitMetaState = {
+    adults: 2,
+    children: 0,
+    days: 3,
+    hasBaby: false,
+    hasChronic: false,
+    hasSenior: false,
+    hasPet: false,
+    lastCheckIso: '',
+    customItems: []
+  };
+  kitActiveCategory = 'all';
+  kitStatusFilter = 'all';
+  kitSearchQuery = '';
+  const sInp = document.getElementById('kitSearchInput');
+  if (sInp) sInp.value = '';
+  renderEmergencyKitChecklist();
+  showToast('Afet çantası kontrol listesi ve hane ayarları sıfırlandı.');
 }
 
 // 9. GÖNÜLLÜ OL FORMU & KVKK HUKUKİ SEKMELERİ
@@ -1487,6 +2011,7 @@ showPage = function (pageId) {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadPrivacyPreferences();
+  loadKitMetaState();
   renderHomeShelves();
   renderSeriesCoverflow();
   renderScheduleTimeline();

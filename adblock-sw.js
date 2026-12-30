@@ -1,7 +1,22 @@
 /* ==========================================================================
-   TAGEP TV • SERVİS ÇALIŞANI AĞ KATMANI REKLAM VE İZLEYİCİ ENGELLEYİCİ (SW)
-   Tüm reklam, izleme pikseli, telemetri ve açılır reklam ağlarını 204 ile keser.
+   TAGEP TV • REKLAM ENGELLEYİCİ + İNTERNETSİZ ÇEVRİMDIŞI KULLANIM SERVİS ÇALIŞANI
+   1) Reklam, izleyici ve açılır pencere ağlarını 204 ile keser.
+   2) Temel site dosyalarını çevrimdışı (elektrik/şebeke kesintisi) için önbelleğe alır.
    ========================================================================== */
+
+const OFFLINE_CACHE_NAME = 'tagep-tv-offline-v2';
+const CORE_OFFLINE_ASSETS = [
+  './',
+  './index.html',
+  './styles.css?v=20261231c',
+  './app.js?v=20261231c',
+  './manifest.webmanifest',
+  './tagep-logo.png',
+  './tagep-logo-hd.png',
+  './favicon.ico',
+  './favicon-32.png',
+  './favicon-192.png'
+];
 
 const AD_BLOCK_PATTERNS = [
   'doubleclick.net',
@@ -68,12 +83,19 @@ function isBlockedAdRequest(urlStr) {
   return false;
 }
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(OFFLINE_CACHE_NAME).then((cache) => cache.addAll(CORE_OFFLINE_ASSETS)).catch(() => {})
+  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
@@ -90,5 +112,22 @@ self.addEventListener('fetch', (event) => {
         client.postMessage({ type: 'TAGEP_AD_BLOCKED', url: reqUrl });
       });
     });
+    return;
+  }
+
+  // Aynı kaynaklı GET isteklerinde ağ öncelikli + çevrimdışı önbellek desteği
+  const urlObj = new URL(reqUrl);
+  if (event.request.method === 'GET' && urlObj.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(OFFLINE_CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    );
   }
 });

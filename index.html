@@ -7,7 +7,8 @@
   <meta name="description" content="TAGEP — Türkiye Afet Gönüllüleri Eğitim Platformu resmi dijital yayın ve eğitim merkezi. 7/24 kesintisiz afet bilinci, ilk yardım, yangın güvenliği, tahliye tatbikatları ve arama kurtarma eğitimleri.">
   <meta name="theme-color" content="#03254A">
   <!-- KATMAN 1: TARAYICI MOTORU SEVİYESİNDE KATI REKLAM VE İZLEYİCİ ENGELLEYİCİ (CSP) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https://i.ytimg.com data: blob:; connect-src 'self' https://api.rss2json.com; frame-src https://www.youtube-nocookie.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https://i.ytimg.com https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com data: blob:; connect-src 'self' https://api.rss2json.com https://api.orhanaydogdu.com.tr https://raw.githubusercontent.com https://overpass-api.de; frame-src https://www.youtube-nocookie.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -17,7 +18,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261231b">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css?v=20261231c">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -27,18 +29,36 @@
     </symbol>
   </svg>
 
-  <!-- ÜST SİNEMATİK NAVİGASYON BARI -->
+  <!-- ÜST SİNEMATİK NAVİGASYON BARI (KAYDIRMASIZ & HER EKRANA SIĞAN ÇOKLU SATIR MİMARİSİ) -->
   <nav class="top-nav" aria-label="Ana Menü">
-    <div class="nav-brand" onclick="showPage('home')" title="TAGEP TV Ana Sayfa">
-      <div class="nav-logo-ring">
-        <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu Logosu">
-      </div>
-      <div class="nav-brand-titles">
-        <div class="nav-brand-top">
-          <span class="nav-brand-code">TAGEP</span>
-          <span class="nav-tv-chip">7/24 TV</span>
+    <div class="nav-top-strip">
+      <div class="nav-brand" onclick="showPage('home')" title="TAGEP TV Ana Sayfa">
+        <div class="nav-logo-ring">
+          <img src="tagep-logo.png" alt="TAGEP Türkiye Afet Gönüllüleri Eğitim Platformu Logosu">
         </div>
-        <span class="nav-brand-sub">Türkiye Afet Gönüllüleri Eğitim Platformu</span>
+        <div class="nav-brand-titles">
+          <div class="nav-brand-top">
+            <span class="nav-brand-code">TAGEP</span>
+            <span class="nav-tv-chip">7/24 TV</span>
+          </div>
+          <span class="nav-brand-sub">Türkiye Afet Gönüllüleri Eğitim Platformu</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-pill" onclick="syncToLiveBroadcast()" title="Canlı Yayın Kuşağına Dön">
+          <span class="live-dot"></span>
+          <span id="livePillLabel">YAYINDA</span>
+        </div>
+        <div class="nav-clock" id="navClock">00:00:00</div>
+        <button type="button" class="btn-nav-icon adshield-nav-pill" onclick="openPrivacySettingsModal()" title="5 Katmanlı Güçlü Reklam Engelleyici &amp; KVKK Kalkanı Aktif" aria-label="Reklam Engelleyici ve KVKK Kalkanı">
+          <i class="fa-solid fa-shield-virus" style="color:#10B981"></i>
+          <span class="hide-on-mobile hide-on-compact-nav">Reklamsız Kalkan</span>
+        </button>
+        <a href="https://utrucce.github.io/afed-dersleri/" target="_blank" rel="noopener noreferrer" class="btn-live-class" title="TAGEP Canlı Ders Sınıfına Katıl">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span>Canlı Ders</span>
+        </a>
       </div>
     </div>
 
@@ -58,6 +78,12 @@
       <button type="button" class="nav-link" id="nav-rehber" onclick="showPage('rehber')">
         <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg> Afet Çantası
       </button>
+      <button type="button" class="nav-link" id="nav-deprem" onclick="showPage('deprem')">
+        <i class="fa-solid fa-earth-europe" style="color:#38BDF8"></i> Deprem &amp; Toplanma
+      </button>
+      <button type="button" class="nav-link" id="nav-acil" onclick="showPage('acil')">
+        <i class="fa-solid fa-bullhorn" style="color:#EF4444"></i> Acil SOS &amp; Cep Kartı
+      </button>
       <button type="button" class="nav-link" id="nav-hakkimizda" onclick="showPage('hakkimizda')">
         <i class="fa-solid fa-shield-heart"></i> Hakkımızda
       </button>
@@ -67,22 +93,6 @@
       <button type="button" class="nav-link" id="nav-hukuki" onclick="showPage('hukuki')">
         <i class="fa-solid fa-scale-balanced"></i> KVKK &amp; Gizlilik
       </button>
-    </div>
-
-    <div class="nav-right">
-      <div class="live-pill" onclick="syncToLiveBroadcast()" title="Canlı Yayın Kuşağına Dön">
-        <span class="live-dot"></span>
-        <span id="livePillLabel">YAYINDA</span>
-      </div>
-      <div class="nav-clock" id="navClock">00:00:00</div>
-      <button type="button" class="btn-nav-icon adshield-nav-pill" onclick="openPrivacySettingsModal()" title="5 Katmanlı Güçlü Reklam Engelleyici &amp; KVKK Kalkanı Aktif" aria-label="Reklam Engelleyici ve KVKK Kalkanı">
-        <i class="fa-solid fa-shield-virus" style="color:#10B981"></i>
-        <span class="hide-on-mobile hide-on-compact-nav">Reklamsız Kalkan</span>
-      </button>
-      <a href="https://utrucce.github.io/afed-dersleri/" target="_blank" rel="noopener noreferrer" class="btn-live-class" title="TAGEP Canlı Ders Sınıfına Katıl">
-        <i class="fa-solid fa-chalkboard-user"></i>
-        <span>Canlı Ders</span>
-      </a>
     </div>
   </nav>
 
@@ -182,9 +192,17 @@
           <span class="em-pill"><i class="fa-solid fa-house-crack" style="color:#F59E0B"></i> Deprem Anında: <strong>ÇÖK • KAPAN • TUTUN</strong></span>
           <span class="em-pill"><i class="fa-solid fa-heart-pulse" style="color:#10B981"></i> Temel Yaşam Desteği: <strong>30 Bası / 2 Solunum</strong></span>
         </div>
-        <button type="button" class="sec-link" onclick="showPage('rehber')">
-          <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg> Afet Çantası Hazırlığı →
-        </button>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button type="button" class="sec-link" onclick="showPage('deprem')">
+            <i class="fa-solid fa-earth-europe"></i> Son Depremler &amp; Toplanma
+          </button>
+          <button type="button" class="sec-link" onclick="showPage('acil')" style="border-color:rgba(239,68,68,0.55);color:#FCA5A5">
+            <i class="fa-solid fa-bullhorn"></i> Düdük &amp; SOS
+          </button>
+          <button type="button" class="sec-link" onclick="showPage('rehber')">
+            <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg> Afet Çantası
+          </button>
+        </div>
       </div>
     </section>
 
@@ -629,7 +647,277 @@
   </section>
 
   <!-- ========================================================================
-       6. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
+       6. SAYFA: CANLI TÜRKİYE DEPREMLERİ & AFET TOPLANMA ALANLARI (AÇIK KAYNAK HARİTA)
+       ======================================================================== -->
+  <section class="page" id="page-deprem">
+    <div class="cp-wrap" style="max-width:1280px">
+      <div class="cp-eyebrow">✦ AÇIK KAYNAK KANDİLLİ &amp; AFAD VERİ ENTEGRASYONU</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.15rem">
+        <div>
+          <h1 class="cp-h1" style="margin-bottom:4px">CANLI DEPREM HARİTASI &amp; TOPLANMA ALANLARI</h1>
+          <p style="font-size:13.8px;color:var(--text2);max-width:780px">
+            Türkiye’deki son depremleri <strong>Kandilli Rasathanesi</strong> ve <strong>AFAD</strong> açık kaynak akışından canlı takip edin; konumunuza veya seçtiğiniz ile göre en yakın <strong>Afet Toplanma Alanlarını</strong> haritada görün.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" onclick="refreshEarthquakeFeed(true)" style="padding:9px 16px;font-size:13px">
+            <i class="fa-solid fa-rotate"></i> Depremleri Güncelle
+          </button>
+          <a href="https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-durum-toplanma-alani-sorgulama" target="_blank" rel="noopener noreferrer" class="btn-outline" style="padding:9px 15px;font-size:12.5px">
+            <i class="fa-solid fa-up-right-from-square"></i> e-Devlet Resmi Sorgulama
+          </a>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 1: CANLI DEPREM İZLEME & LEAFLET HARİTA -->
+      <div class="cp-card" style="padding:1.2rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="cat-filter-pill active" id="eqSrcKandilli" onclick="setEarthquakeSource('kandilli')">Kandilli Rasathanesi</button>
+            <button type="button" class="cat-filter-pill" id="eqSrcAfad" onclick="setEarthquakeSource('afad')">AFAD Canlı Akış</button>
+            <select id="eqMinMagSelect" class="kit-select" style="width:auto;padding:6px 10px;font-size:12px" onchange="setEarthquakeMinMag(this.value)">
+              <option value="0">Tüm Büyüklükler</option>
+              <option value="2.5">2.5 ve Üzeri</option>
+              <option value="3.5">3.5 ve Üzeri</option>
+              <option value="4.5">4.5 ve Üzeri (Kritik)</option>
+            </select>
+          </div>
+          <div class="search-input-wrap" style="flex:0 1 280px;min-width:210px">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="eqSearchInput" placeholder="İl veya bölge ara (örn: İzmir, Ege, Hatay)..." oninput="setEarthquakeSearch(this.value)">
+          </div>
+        </div>
+
+        <div class="eq-split-grid">
+          <div class="map-box-wrap">
+            <div id="disasterLeafletMap" class="disaster-map-canvas"></div>
+          </div>
+          <div class="eq-feed-col">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:6px">
+              <span style="font-family:var(--fd);font-size:1.05rem;font-weight:800;color:var(--gold)" id="eqListStatusTitle">SON DEPREMLER YÜKLENİYOR...</span>
+              <span class="tag primary" id="eqCountPill">0 Kayıt</span>
+            </div>
+            <div id="earthquakeListMount" class="eq-list-scroll"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 2: AÇIK KAYNAK TOPLANMA ALANI BULUCU (TÜM TÜRKİYE + 10 DEPREM İLİ ARŞİVİ) -->
+      <div class="cp-card" style="padding:1.25rem;margin-top:1.2rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <div>
+            <div class="cp-eyebrow" style="margin-bottom:2px">✦ OPENSTREETMAP + RKursatV AFAD AÇIK VERİSİ</div>
+            <h2 style="font-family:var(--fd);font-size:1.55rem;font-weight:800;color:#fff;text-transform:uppercase">
+              AFET VE ACİL DURUM TOPLANMA ALANLARI BULUCU
+            </h2>
+          </div>
+          <button type="button" class="btn-gold" onclick="findNearbyAssemblyByGPS()" style="padding:9px 16px;font-size:13px">
+            <i class="fa-solid fa-location-crosshairs"></i> Konumuma En Yakın Alanları Bul
+          </button>
+        </div>
+
+        <div class="cp-grid-2" style="margin-bottom:12px">
+          <div class="cp-field" style="margin-bottom:0">
+            <label for="assemblyAfadProvinceSelect">Deprem Bölgesi Detaylı AFAD İli Arşivi (10 İl — Çevrimdışı Önbellekli)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="assemblyAfadProvinceSelect" style="flex:1;min-width:170px">
+                <option value="">İl Seçin (Detaylı Mahalle Arşivi)...</option>
+                <option value="Adana">Adana</option>
+                <option value="Adiyaman">Adıyaman</option>
+                <option value="Diyarbakir">Diyarbakır</option>
+                <option value="Gaziantep">Gaziantep</option>
+                <option value="Hatay">Hatay</option>
+                <option value="Kahramanmaras">Kahramanmaraş</option>
+                <option value="Kilis">Kilis</option>
+                <option value="Malatya">Malatya</option>
+                <option value="Osmaniye">Osmaniye</option>
+                <option value="Sanliurfa">Şanlıurfa</option>
+              </select>
+              <button type="button" class="btn-primary" onclick="loadAfadGithubProvince()" style="padding:9px 15px;font-size:12.5px">Listele</button>
+            </div>
+          </div>
+
+          <div class="cp-field" style="margin-bottom:0">
+            <label for="assemblyTrCitySelect">Tüm Türkiye Açık Harita Toplanma Noktaları (81 İl Merkezi &amp; Büyükşehirler)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="assemblyTrCitySelect" style="flex:1;min-width:170px"></select>
+              <button type="button" class="btn-outline" onclick="loadOsmAssemblyForSelectedCity()" style="padding:9px 15px;font-size:12.5px">Haritada Ara</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="savedMyAssemblyBanner" class="saved-assembly-banner" style="display:none"></div>
+        <div id="assemblyResultsSummary" style="font-family:var(--fm);font-size:11.5px;color:var(--sky);margin-bottom:10px">
+          Yukarıdan bir il seçin veya “Konumuma En Yakın Alanları Bul” düğmesine dokunun.
+        </div>
+        <div id="assemblyResultsGrid" class="assembly-results-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. SAYFA: İNTERNETSİZ ACİL SOS, ELEKTRONİK DÜDÜK, CEP İLK YARDIM & CÜZDAN KARTI
+       ======================================================================== -->
+  <section class="page" id="page-acil">
+    <div class="cp-wrap" style="max-width:1240px">
+      <div class="cp-eyebrow">✦ ŞEBEKE VE İNTERNET KESİNTİSİNDE ÇALIŞAN HAYAT KURTARICI ARAÇLAR</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.15rem">
+        <div>
+          <h1 class="cp-h1" style="margin-bottom:4px">İNTERNETSİZ ACİL SOS, DÜDÜK &amp; CEP REHBERİ</h1>
+          <p style="font-size:13.8px;color:var(--text2);max-width:780px">
+            Elektrik ve internet kesintisinde bile çalışan yüksek sesli elektronik düdük, Mors SOS ışık sinyali, GPS konum yardımı mesajı, internetsiz ilk yardım kartları ve cüzdan tipi aile acil durum kartı oluşturucusu.
+          </p>
+        </div>
+        <button type="button" class="btn-gold" id="btnInstallPwaOffline" onclick="triggerOfflinePwaInstall()" style="padding:9px 16px;font-size:13px">
+          <i class="fa-solid fa-download"></i> Telefona / Cihaza Çevrimdışı Kur
+        </button>
+      </div>
+
+      <!-- ARAÇ 3: ELEKTRONİK DÜDÜK + MORS SOS IŞIK + ACİL KONUM MESAJI -->
+      <div class="sos-tools-grid">
+        <!-- KART 1: YÜKSEK FREKANSLI ELEKTRONİK DÜDÜK -->
+        <div class="cp-card sos-card">
+          <div class="cp-eyebrow" style="margin-bottom:4px">1. ENKAZ VE KARANLIKTA SES DUYURMA</div>
+          <h2 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">
+            <i class="fa-solid fa-bullhorn" style="color:#EF4444"></i> Elektronik Afet Düdüğü
+          </h2>
+          <p style="font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:12px">
+            Nefes ve enerjinizi tüketmeden kurtarma ekiplerinin en kolay duyduğu 3.200 Hz frekansta tiz kurtarma düdüğü veya uluslararası <strong>SOS (... --- ...)</strong> ses sinyali üretir.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button type="button" class="btn-primary" id="btnWhistleSteady" onclick="toggleRescueWhistle('steady')" style="flex:1;background:linear-gradient(135deg,#DC2626,#991B1B);border-color:rgba(255,255,255,0.35)">
+              <i class="fa-solid fa-volume-high"></i> Sürekli Düdük Çal
+            </button>
+            <button type="button" class="btn-outline" id="btnWhistleSos" onclick="toggleRescueWhistle('sos')" style="flex:1;border-color:rgba(245,158,11,0.6);color:#FCD34D">
+              <i class="fa-solid fa-wave-square"></i> Mors SOS Düdüğü
+            </button>
+          </div>
+          <div id="whistleStatusBadge" style="font-family:var(--fm);font-size:11px;color:var(--sky)">
+            Durum: Kapalı • İnternetsiz çalışır (Telefon sesini açın)
+          </div>
+        </div>
+
+        <!-- KART 2: MORS SOS EKRAN & FENER IŞIK SİNYALİ -->
+        <div class="cp-card sos-card">
+          <div class="cp-eyebrow" style="margin-bottom:4px">2. GÖRSEL KURTARMA İŞARETİ</div>
+          <h2 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">
+            <i class="fa-solid fa-lightbulb" style="color:var(--gold)"></i> Mors SOS Işık Sinyali
+          </h2>
+          <p style="font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:12px">
+            Karanlıkta arama kurtarma ekiplerinin yerinizi görmesi için ekranı ve desteklenen telefonlarda arka kamera flaşını uluslararası <strong>• • • — — — • • •</strong> SOS ritminde yakıp söndürür.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button type="button" class="btn-gold" id="btnMorseBeacon" onclick="toggleMorseVisualBeacon()" style="flex:1">
+              <i class="fa-solid fa-bolt"></i> Tam Ekran SOS Işığını Başlat
+            </button>
+            <button type="button" class="btn-outline" id="btnFlashTorch" onclick="toggleMobileTorchIfAvailable()">
+              <i class="fa-solid fa-mobile-screen"></i> Telefon Flaşını Dene
+            </button>
+          </div>
+          <div id="morseStatusBadge" style="font-family:var(--fm);font-size:11px;color:var(--sky)">
+            Kod: ... --- ... (3 Kısa • 3 Uzun • 3 Kısa)
+          </div>
+        </div>
+
+        <!-- KART 3: TEK TIKLA KONUM & ACİL YARDIM MESAJI -->
+        <div class="cp-card sos-card">
+          <div class="cp-eyebrow" style="margin-bottom:4px">3. HIZLI KONUM PAYLAŞIMI</div>
+          <h2 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">
+            <i class="fa-solid fa-location-dot" style="color:#10B981"></i> Acil Durum GPS Konum Mesajı
+          </h2>
+          <p style="font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:12px">
+            Bulunduğunuz koordinatları alır, tek dokunuşla <strong>SMS</strong> veya <strong>WhatsApp</strong> üzerinden yakınlarınıza harita bağlantısı olarak göndermeniz için hazırlar.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button type="button" class="btn-primary" onclick="captureGpsEmergencyMessage()" style="flex:1">
+              <i class="fa-solid fa-satellite-dish"></i> Konumumu Al &amp; Mesaj Oluştur
+            </button>
+            <a href="tel:112" class="btn-outline" style="border-color:rgba(239,68,68,0.65);color:#FCA5A5">
+              <i class="fa-solid fa-phone"></i> 112 Ara
+            </a>
+          </div>
+          <div id="gpsMessageBox" style="font-family:var(--fm);font-size:11px;color:var(--sky-light);word-break:break-word"></div>
+        </div>
+      </div>
+
+      <!-- ARAÇ 4A: İNTERNETSİZ CEP İLK YARDIM & AFET PROTOKOL KARTLARI -->
+      <div style="margin-top:2rem">
+        <div class="cp-eyebrow">✦ İNTERNET YOKKEN BİLE OKUNABİLİR ŞEMATİK REHBER</div>
+        <h2 class="cp-h1" style="font-size:clamp(1.5rem,3vw,2rem);margin-bottom:0.85rem">İNTERNETSİZ CEP İLK YARDIM &amp; AFET KARTLARI</h2>
+        <div class="pocket-guides-grid" id="offlinePocketGuidesGrid"></div>
+      </div>
+
+      <!-- ARAÇ 4B: CÜZDAN TİPİ AİLE ACİL DURUM KİMLİK & TOPLANMA KARTI OLUŞTURUCU -->
+      <div class="cp-card" style="margin-top:2rem">
+        <div class="cp-eyebrow">✦ CÜZDAN VE AFET ÇANTASI İÇİN BASILABİLİR KİMLİK KARTI</div>
+        <h2 style="font-family:var(--fd);font-size:1.6rem;font-weight:800;color:#fff;text-transform:uppercase;margin-bottom:6px">
+          Cüzdan Tipi Aile Acil Durum &amp; Kan Grubu Kartı Oluşturucu
+        </h2>
+        <p style="font-size:13.2px;color:var(--text2);margin-bottom:1.1rem">
+          Bilgileri yalnızca kendi tarayıcınızda doldurun; kartı PNG görsel olarak cihazınıza indirin veya yazdırıp keserek cüzdanınıza, okul çantanıza ve afet çantanıza koyun.
+        </p>
+
+        <div class="wallet-builder-grid">
+          <div class="wallet-form-col">
+            <div class="cp-grid-2">
+              <div class="cp-field">
+                <label for="wcName">Ad Soyad</label>
+                <input type="text" id="wcName" placeholder="Örn: Mehmet Kaya" oninput="renderEmergencyWalletCard()">
+              </div>
+              <div class="cp-field">
+                <label for="wcBlood">Kan Grubu</label>
+                <select id="wcBlood" onchange="renderEmergencyWalletCard()">
+                  <option value="A Rh (+)">A Rh (+)</option>
+                  <option value="A Rh (-)">A Rh (-)</option>
+                  <option value="B Rh (+)">B Rh (+)</option>
+                  <option value="B Rh (-)">B Rh (-)</option>
+                  <option value="AB Rh (+)">AB Rh (+)</option>
+                  <option value="AB Rh (-)">AB Rh (-)</option>
+                  <option value="0 Rh (+)">0 Rh (+)</option>
+                  <option value="0 Rh (-)">0 Rh (-)</option>
+                </select>
+              </div>
+            </div>
+            <div class="cp-grid-2">
+              <div class="cp-field">
+                <label for="wcPrimaryPhone">1. Acil Yakın Telefonu</label>
+                <input type="text" id="wcPrimaryPhone" placeholder="Örn: 05XX XXX XX XX (Eşi)" oninput="renderEmergencyWalletCard()">
+              </div>
+              <div class="cp-field">
+                <label for="wcOutCityPhone">Şehir Dışı Ortak İrtibat</label>
+                <input type="text" id="wcOutCityPhone" placeholder="Örn: 05XX XXX XX XX (Ankara)" oninput="renderEmergencyWalletCard()">
+              </div>
+            </div>
+            <div class="cp-grid-2">
+              <div class="cp-field">
+                <label for="wcAssembly">Aile Toplanma Alanı</label>
+                <input type="text" id="wcAssembly" placeholder="Örn: Kadıköy Özgürlük Parkı" oninput="renderEmergencyWalletCard()">
+              </div>
+              <div class="cp-field">
+                <label for="wcMedicalNote">Alerji / Kronik Hastalık / İlaç</label>
+                <input type="text" id="wcMedicalNote" placeholder="Örn: Penisilin Alerjisi / Şeker" oninput="renderEmergencyWalletCard()">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-primary" onclick="downloadEmergencyWalletCardPng()" style="padding:10px 18px;font-size:13px">
+                <i class="fa-solid fa-image"></i> Kartı Resim (PNG) Olarak İndir
+              </button>
+              <button type="button" class="btn-outline" onclick="window.print()" style="padding:10px 16px;font-size:13px">
+                <i class="fa-solid fa-print"></i> Yazdır &amp; Cüzdana Koy
+              </button>
+            </div>
+          </div>
+
+          <div class="wallet-preview-col">
+            <canvas id="emergencyWalletCanvas" width="856" height="540" style="width:100%;max-width:440px;border-radius:14px;border:1.5px solid var(--border2);box-shadow:0 16px 36px rgba(0,0,0,0.65);display:block"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       8. SAYFA: HAKKIMIZDA, AMAÇLARIMIZ & GÖNÜLLÜLÜK İLKELERİMİZ
        ======================================================================== -->
   <section class="page" id="page-hakkimizda">
     <div class="cp-wrap">
@@ -848,22 +1136,26 @@
       <i class="fa-solid fa-layer-group"></i>
       <span>Seriler</span>
     </button>
-    <button type="button" class="mob-dock-btn" id="mdock-tatbikatlar" onclick="showPage('tatbikatlar')">
-      <i class="fa-solid fa-fire-extinguisher"></i>
-      <span>Tatbikat</span>
-    </button>
     <button type="button" class="mob-dock-btn" id="mdock-rehber" onclick="showPage('rehber')">
       <svg class="ico-hilal-bag" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-hilal-bag"></use></svg>
       <span>Çanta</span>
     </button>
-    <button type="button" class="mob-dock-btn" id="mdock-schedule" onclick="showPage('schedule')">
-      <i class="fa-regular fa-clock"></i>
-      <span>Akış</span>
+    <button type="button" class="mob-dock-btn" id="mdock-deprem" onclick="showPage('deprem')">
+      <i class="fa-solid fa-earth-europe"></i>
+      <span>Deprem</span>
     </button>
-    <button type="button" class="mob-dock-btn" id="mdock-hakkimizda" onclick="showPage('hakkimizda')">
-      <i class="fa-solid fa-shield-heart"></i>
-      <span>TAGEP</span>
+    <button type="button" class="mob-dock-btn" id="mdock-acil" onclick="showPage('acil')">
+      <i class="fa-solid fa-bullhorn"></i>
+      <span>Acil SOS</span>
     </button>
+  </div>
+
+  <!-- TAM EKRAN MORS SOS FENERİ OVERLAY (KAPATMAK İÇİN TIKLAYIN) -->
+  <div id="morseFullscreenBeacon" class="morse-fullscreen-overlay" onclick="toggleMorseVisualBeacon()" style="display:none">
+    <div class="morse-overlay-hud">
+      <div style="font-family:var(--fd);font-size:2rem;font-weight:800;letter-spacing:0.12em">SOS • • • — — — • • •</div>
+      <div style="font-size:13px;opacity:0.9">Mors Acil Yardım Sinyali Aktif — Kapatmak için ekrana dokunun</div>
+    </div>
   </div>
 
   <!-- SİNEMA VİDEO OYNATICI MODALI (KARTLARA & SHORTS'A TIKLANDIĞINDA AÇILIR) -->
@@ -996,6 +1288,7 @@
     <span id="tagepToastText">Bildirim</span>
   </div>
 
-  <script src="app.js?v=20261231b"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js?v=20261231c"></script>
 </body>
 </html>

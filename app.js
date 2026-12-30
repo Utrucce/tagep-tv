@@ -968,6 +968,8 @@ function wipeAllLocalUserData() {
     localStorage.removeItem(PRIVACY_STORAGE_KEY);
     localStorage.removeItem(KIT_STORAGE_KEY);
     localStorage.removeItem(KIT_META_STORAGE_KEY);
+    localStorage.removeItem(SAVED_ASSEMBLY_STORAGE_KEY);
+    localStorage.removeItem(WALLET_CARD_STORAGE_KEY);
   } catch (e) {}
   privacyPrefs = { decided: false, youtubeEmbed: false, functionalStorage: false, strictAdBlock: true };
   closePrivacySettingsModal();
@@ -1207,7 +1209,7 @@ function refreshAllActivePlayers() {
 
 // 2. SAYFA YÖNLENDİRME (SPA + TELEFON ALT DOCK SENKRONU)
 function showPage(pageId) {
-  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'hakkimizda', 'gonullu', 'hukuki'];
+  const validPages = ['home', 'seriler', 'tatbikatlar', 'schedule', 'rehber', 'deprem', 'acil', 'hakkimizda', 'gonullu', 'hukuki'];
   if (!validPages.includes(pageId)) pageId = 'home';
   currentPage = pageId;
 
@@ -1223,6 +1225,11 @@ function showPage(pageId) {
 
   if (pageId === 'schedule') {
     renderScheduleTimeline();
+  } else if (pageId === 'deprem') {
+    initDisasterMapAndFeeds();
+  } else if (pageId === 'acil') {
+    renderOfflinePocketGuides();
+    renderEmergencyWalletCard();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2241,15 +2248,794 @@ showPage = function (pageId) {
   }
 };
 
+// ==========================================================================
+// 11. AÇIK KAYNAK ARAÇLAR: CANLI DEPREM, TOPLANMA ALANLARI, DÜDÜK, SOS & CÜZDAN KARTI
+// ==========================================================================
+const SAVED_ASSEMBLY_STORAGE_KEY = 'tagep_tv_saved_assembly_v1';
+const WALLET_CARD_STORAGE_KEY = 'tagep_tv_wallet_card_v1';
+
+// 81 İl Koordinat Merkezi (Açık Harita / Overpass Toplanma Alanı Sorgulama İçin)
+const TURKEY_CITIES_COORDS = [
+  ['Adana', 37.000, 35.321], ['Adıyaman', 37.764, 38.278], ['Afyonkarahisar', 38.756, 30.538],
+  ['Ağrı', 39.719, 43.051], ['Aksaray', 38.368, 34.029], ['Amasya', 40.652, 35.833],
+  ['Ankara', 39.925, 32.836], ['Antalya', 36.896, 30.713], ['Ardahan', 41.110, 42.702],
+  ['Artvin', 41.182, 41.818], ['Aydın', 37.844, 27.845], ['Balıkesir', 39.648, 27.882],
+  ['Bartın', 41.635, 32.337], ['Batman', 37.881, 41.135], ['Bayburt', 40.255, 40.224],
+  ['Bilecik', 40.142, 29.979], ['Bingöl', 38.885, 40.498], ['Bitlis', 38.400, 42.109],
+  ['Bolu', 40.735, 31.606], ['Burdur', 37.720, 30.290], ['Bursa', 40.188, 29.061],
+  ['Çanakkale', 40.155, 26.414], ['Çankırı', 40.601, 33.613], ['Çorum', 40.549, 34.953],
+  ['Denizli', 37.776, 29.086], ['Diyarbakır', 37.914, 40.230], ['Düzce', 40.843, 31.156],
+  ['Edirne', 41.677, 26.555], ['Elazığ', 38.674, 39.222], ['Erzincan', 39.750, 39.500],
+  ['Erzurum', 39.904, 41.267], ['Eskişehir', 39.776, 30.520], ['Gaziantep', 37.066, 37.383],
+  ['Giresun', 40.912, 38.389], ['Gümüşhane', 40.460, 39.481], ['Hakkari', 37.574, 43.740],
+  ['Hatay', 36.202, 36.160], ['Iğdır', 39.920, 44.045], ['Isparta', 37.764, 30.556],
+  ['İstanbul', 41.008, 28.978], ['İzmir', 38.423, 27.142], ['Kahramanmaraş', 37.575, 36.922],
+  ['Karabük', 41.206, 32.620], ['Karaman', 37.175, 33.228], ['Kars', 40.601, 43.097],
+  ['Kastamonu', 41.388, 33.782], ['Kayseri', 38.731, 35.478], ['Kırıkkale', 39.846, 33.515],
+  ['Kırklareli', 41.733, 27.225], ['Kırşehir', 39.142, 34.170], ['Kilis', 36.718, 37.121],
+  ['Kocaeli', 40.765, 29.940], ['Konya', 37.874, 32.493], ['Kütahya', 39.419, 29.983],
+  ['Malatya', 38.355, 38.309], ['Manisa', 38.619, 27.428], ['Mardin', 37.321, 40.724],
+  ['Mersin', 36.812, 34.641], ['Muğla', 37.215, 28.363], ['Muş', 38.743, 41.506],
+  ['Nevşehir', 38.624, 34.723], ['Niğde', 37.966, 34.679], ['Ordu', 40.986, 37.879],
+  ['Osmaniye', 37.074, 36.247], ['Rize', 41.020, 40.523], ['Sakarya', 40.756, 30.378],
+  ['Samsun', 41.286, 36.330], ['Şanlıurfa', 37.167, 38.795], ['Siirt', 37.933, 41.950],
+  ['Sinop', 42.023, 35.153], ['Sivas', 39.747, 37.017], ['Şırnak', 37.516, 42.461],
+  ['Tekirdağ', 40.983, 27.516], ['Tokat', 40.316, 36.554], ['Trabzon', 41.002, 39.716],
+  ['Tunceli', 39.107, 39.540], ['Uşak', 38.682, 29.408], ['Van', 38.494, 43.380],
+  ['Yalova', 40.650, 29.266], ['Yozgat', 39.818, 34.814], ['Zonguldak', 41.456, 31.798]
+];
+
+let eqMapInstance = null;
+let eqMarkersLayer = null;
+let assemblyMarkersLayer = null;
+let eqSourceKey = 'kandilli';
+let eqMinMagnitude = 0;
+let eqSearchQuery = '';
+let cachedEarthquakes = [];
+let eqHasInitialized = false;
+
+function populateCitySelector81() {
+  const sel = document.getElementById('assemblyTrCitySelect');
+  if (!sel || sel.options.length > 0) return;
+  sel.innerHTML = [
+    '<option value="">81 İlden Birini Seçin...</option>',
+    ...TURKEY_CITIES_COORDS.map(([name]) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+  ].join('');
+}
+
+function initDisasterMapAndFeeds() {
+  populateCitySelector81();
+  renderSavedAssemblyBanner();
+
+  if (typeof L !== 'undefined' && !eqMapInstance) {
+    const mapEl = document.getElementById('disasterLeafletMap');
+    if (mapEl) {
+      eqMapInstance = L.map('disasterLeafletMap', { zoomControl: true }).setView([38.9, 35.2], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+      }).addTo(eqMapInstance);
+      eqMarkersLayer = L.layerGroup().addTo(eqMapInstance);
+      assemblyMarkersLayer = L.layerGroup().addTo(eqMapInstance);
+    }
+  }
+
+  if (eqMapInstance) {
+    setTimeout(() => eqMapInstance.invalidateSize(), 160);
+  }
+
+  if (!eqHasInitialized) {
+    eqHasInitialized = true;
+    refreshEarthquakeFeed(false);
+  }
+}
+
+async function refreshEarthquakeFeed(showFeedbackToast = false) {
+  const statusEl = document.getElementById('eqListStatusTitle');
+  if (statusEl) statusEl.textContent = `${eqSourceKey === 'kandilli' ? 'KANDİLLİ' : 'AFAD'} VERİSİ ALINIYOR...`;
+
+  try {
+    const url = `https://api.orhanaydogdu.com.tr/deprem/${eqSourceKey}/live`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    cachedEarthquakes = Array.isArray(json.result) ? json.result : [];
+    renderEarthquakeListAndMarkers();
+    if (statusEl) statusEl.textContent = `${eqSourceKey === 'kandilli' ? 'KANDİLLİ' : 'AFAD'} • CANLI (${cachedEarthquakes.length})`;
+    if (showFeedbackToast) showToast('Son deprem verileri güncellendi.');
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'DEPREM VERİSİ ALINAMADI (BAĞLANTIYI KONTROL EDİN)';
+    const listEl = document.getElementById('earthquakeListMount');
+    if (listEl) {
+      listEl.innerHTML = '<div style="padding:12px;color:var(--text2);font-size:13px">Şu anda canlı deprem akışına ulaşılamadı. Tekrar denemek için “Depremleri Güncelle” düğmesine tıklayın.</div>';
+    }
+  }
+}
+
+function setEarthquakeSource(src) {
+  eqSourceKey = src === 'afad' ? 'afad' : 'kandilli';
+  document.getElementById('eqSrcKandilli')?.classList.toggle('active', eqSourceKey === 'kandilli');
+  document.getElementById('eqSrcAfad')?.classList.toggle('active', eqSourceKey === 'afad');
+  refreshEarthquakeFeed(true);
+}
+
+function setEarthquakeMinMag(val) {
+  eqMinMagnitude = Number(val) || 0;
+  renderEarthquakeListAndMarkers();
+}
+
+function setEarthquakeSearch(q) {
+  eqSearchQuery = String(q || '').trim().toLocaleLowerCase('tr-TR');
+  renderEarthquakeListAndMarkers();
+}
+
+function renderEarthquakeListAndMarkers() {
+  const listEl = document.getElementById('earthquakeListMount');
+  const countPill = document.getElementById('eqCountPill');
+  if (!listEl) return;
+
+  const filtered = cachedEarthquakes.filter(eq => {
+    const mag = Number(eq.mag) || 0;
+    if (mag < eqMinMagnitude) return false;
+    if (eqSearchQuery) {
+      const city = eq.location_properties?.closestCity?.name || '';
+      const hay = `${eq.title || ''} ${city}`.toLocaleLowerCase('tr-TR');
+      if (!hay.includes(eqSearchQuery)) return false;
+    }
+    return true;
+  });
+
+  if (countPill) countPill.textContent = `${filtered.length} Kayıt`;
+  if (eqMarkersLayer) eqMarkersLayer.clearLayers();
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="padding:12px;color:var(--text2);font-size:13px">Seçili büyüklük veya arama kriterine uygun deprem kaydı bulunamadı.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.slice(0, 40).map((eq, idx) => {
+    const mag = Number(eq.mag) || 0;
+    const cls = mag >= 4.0 ? 'eq-mag-high' : (mag >= 3.0 ? 'eq-mag-mid' : 'eq-mag-low');
+    const coords = eq.geojson?.coordinates || [];
+    const lng = Number(coords[0]);
+    const lat = Number(coords[1]);
+    const depth = Number(eq.depth) || 0;
+
+    if (eqMarkersLayer && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+      const col = mag >= 4.0 ? '#EF4444' : (mag >= 3.0 ? '#F59E0B' : '#38BDF8');
+      L.circleMarker([lat, lng], {
+        radius: Math.max(5, Math.min(20, mag * 3.2)),
+        color: '#ffffff',
+        weight: 1.5,
+        fillColor: col,
+        fillOpacity: 0.78
+      })
+        .bindPopup(`<strong>${escapeHtml(eq.title)}</strong><br>Büyüklük: <b>${mag.toFixed(1)}</b> • Derinlik: ${depth} km<br>${escapeHtml(eq.date_time || '')}`)
+        .addTo(eqMarkersLayer);
+    }
+
+    return `
+      <div class="eq-row-card" onclick="focusEarthquakeOnMap(${lat}, ${lng}, decodeURIComponent('${encodeURIComponent(eq.title || '')}'))">
+        <div class="eq-mag-badge ${cls}">${mag.toFixed(1)}</div>
+        <div style="min-width:0">
+          <div style="font-family:var(--fd);font-size:14.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(eq.title)}</div>
+          <div style="font-family:var(--fm);font-size:10.5px;color:var(--sky-light);margin-top:2px">
+            ${escapeHtml(eq.date_time || '')} • Derinlik: ${depth} km
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function focusEarthquakeOnMap(lat, lng, title) {
+  if (!eqMapInstance || Number.isNaN(lat) || Number.isNaN(lng)) return;
+  eqMapInstance.setView([lat, lng], 9, { animate: true });
+  showToast(`Haritada odaklandı: ${title}`);
+}
+
+// TOPLANMA ALANLARI: 10 DEPREM İLİ (GITHUB RKursatV) + 81 İL & GPS OVERPASS
+async function loadAfadGithubProvince() {
+  const prov = document.getElementById('assemblyAfadProvinceSelect')?.value;
+  const sumEl = document.getElementById('assemblyResultsSummary');
+  const gridEl = document.getElementById('assemblyResultsGrid');
+  if (!prov || !sumEl || !gridEl) {
+    showToast('Lütfen listeden 10 ilden birini seçin.');
+    return;
+  }
+
+  sumEl.textContent = `${prov} ili AFAD toplanma alanları açık GitHub arşivinden yükleniyor...`;
+  gridEl.innerHTML = '';
+
+  try {
+    const rawUrl = `https://raw.githubusercontent.com/RKursatV/afad-toplanma-alani-acik-veri/main/iller/${encodeURIComponent(prov)}.json`;
+    const res = await fetch(rawUrl);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const rootKey = Object.keys(data)[0];
+    const ilceler = data[rootKey]?.ilceler || {};
+    const items = [];
+    Object.values(ilceler).forEach(ilce => {
+      Object.values(ilce.mahalleler || {}).forEach(mah => {
+        Object.values(mah.toplanmaAlanlari || {}).forEach(pt => {
+          if (pt && pt.tesis_adi) items.push(pt);
+        });
+      });
+    });
+
+    const unique = [];
+    const seen = new Set();
+    for (const p of items) {
+      const key = p.id || `${p.tesis_adi}-${p.x}-${p.y}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push({
+          name: p.tesis_adi,
+          sub: `${p.ilce_adi || ''} / ${p.mahalle_adi || ''}`,
+          addr: p.acik_adres || '',
+          lat: Number(p.y),
+          lng: Number(p.x)
+        });
+      }
+      if (unique.length >= 60) break;
+    }
+
+    renderAssemblyPointsResult(unique, `${prov} AFAD Açık Veri Arşivi — İlk ${unique.length} toplanma alanı gösteriliyor (Toplam ${items.length} kayıt)`);
+  } catch (err) {
+    sumEl.textContent = `${prov} verisi şu anda yüklenemedi. Aşağıdan 81 il haritasını veya e-Devlet bağlantısını kullanabilirsiniz.`;
+  }
+}
+
+async function queryOverpassAssemblyPoints(lat, lng, radiusMeters, label) {
+  const sumEl = document.getElementById('assemblyResultsSummary');
+  const gridEl = document.getElementById('assemblyResultsGrid');
+  if (sumEl) sumEl.textContent = `${label} çevresindeki OpenStreetMap toplanma alanları taranıyor...`;
+  if (gridEl) gridEl.innerHTML = '';
+
+  const degDelta = radiusMeters / 111000;
+  const s = (lat - degDelta).toFixed(4);
+  const n = (lat + degDelta).toFixed(4);
+  const w = (lng - degDelta).toFixed(4);
+  const e = (lng + degDelta).toFixed(4);
+  const q = `[out:json][timeout:12];(node["emergency"="assembly_point"](${s},${w},${n},${e});way["emergency"="assembly_point"](${s},${w},${n},${e}););out center 50;`;
+
+  try {
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'data=' + encodeURIComponent(q)
+    });
+    if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+    const json = await res.json();
+    const els = Array.isArray(json.elements) ? json.elements : [];
+
+    const pts = els.map(el => {
+      const pLat = el.lat ?? el.center?.lat;
+      const pLng = el.lon ?? el.center?.lon;
+      const tags = el.tags || {};
+      const distKm = computeHaversineKm(lat, lng, Number(pLat), Number(pLng));
+      return {
+        name: tags.name || tags.description || `Acil Toplanma Noktası (#${el.id})`,
+        sub: distKm !== null ? `Yaklaşık ${distKm < 1 ? Math.round(distKm * 1000) + ' m' : distKm.toFixed(2) + ' km'} uzaklıkta` : label,
+        addr: tags['addr:full'] || tags['addr:street'] || label,
+        lat: Number(pLat),
+        lng: Number(pLng),
+        distKm: distKm ?? 9999
+      };
+    }).filter(x => !Number.isNaN(x.lat) && !Number.isNaN(x.lng)).sort((a, b) => a.distKm - b.distKm);
+
+    if (eqMapInstance) {
+      eqMapInstance.setView([lat, lng], 12, { animate: true });
+    }
+    renderAssemblyPointsResult(pts, `${label} yakınında OpenStreetMap açık verisinde ${pts.length} toplanma alanı bulundu.`);
+  } catch (err) {
+    if (sumEl) sumEl.textContent = `${label} açık harita servisi şu an yoğun. Resmi sorgulama için üstteki “e-Devlet Resmi Sorgulama” düğmesini kullanabilirsiniz.`;
+  }
+}
+
+function loadOsmAssemblyForSelectedCity() {
+  const cityName = document.getElementById('assemblyTrCitySelect')?.value;
+  const match = TURKEY_CITIES_COORDS.find(c => c[0] === cityName);
+  if (!match) {
+    showToast('Lütfen 81 ilden birini seçin.');
+    return;
+  }
+  queryOverpassAssemblyPoints(match[1], match[2], 14000, match[0]);
+}
+
+function findNearbyAssemblyByGPS() {
+  if (!navigator.geolocation) {
+    showToast('Tarayıcınız konum servisini desteklemiyor. İl seçerek arayabilirsiniz.');
+    return;
+  }
+  showToast('GPS konumunuz alınıyor...');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      queryOverpassAssemblyPoints(pos.coords.latitude, pos.coords.longitude, 7000, 'GPS Konumunuz');
+    },
+    () => {
+      showToast('Konum izni alınamadı. Yukarıdan il seçerek arama yapabilirsiniz.');
+    },
+    { enableHighAccuracy: true, timeout: 9000 }
+  );
+}
+
+function computeHaversineKm(lat1, lon1, lat2, lon2) {
+  if ([lat1, lon1, lat2, lon2].some(Number.isNaN)) return null;
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderAssemblyPointsResult(points, summaryText) {
+  const sumEl = document.getElementById('assemblyResultsSummary');
+  const gridEl = document.getElementById('assemblyResultsGrid');
+  if (sumEl) sumEl.textContent = summaryText;
+  if (!gridEl) return;
+
+  if (assemblyMarkersLayer) assemblyMarkersLayer.clearLayers();
+  if (points.length === 0) {
+    gridEl.innerHTML = '<div style="padding:12px;color:var(--text2);font-size:13px">Bu alanda açık veri kaydı bulunamadı. Resmi adresinizdeki toplanma alanı için üstteki <strong>e-Devlet Resmi Sorgulama</strong> düğmesini kullanabilirsiniz.</div>';
+    return;
+  }
+
+  if (assemblyMarkersLayer && points[0] && eqMapInstance) {
+    eqMapInstance.setView([points[0].lat, points[0].lng], 12, { animate: true });
+  }
+
+  gridEl.innerHTML = points.slice(0, 24).map((p, idx) => {
+    if (assemblyMarkersLayer && !Number.isNaN(p.lat) && !Number.isNaN(p.lng)) {
+      L.circleMarker([p.lat, p.lng], {
+        radius: 7,
+        color: '#ffffff',
+        weight: 1.5,
+        fillColor: '#10B981',
+        fillOpacity: 0.9
+      }).bindPopup(`<strong>Toplanma Alanı: ${escapeHtml(p.name)}</strong><br>${escapeHtml(p.sub)}<br>${escapeHtml(p.addr)}`).addTo(assemblyMarkersLayer);
+    }
+
+    const encodedName = encodeURIComponent(p.name);
+    const encodedSub = encodeURIComponent(`${p.sub}${p.addr ? ' — ' + p.addr : ''}`);
+    return `
+      <div class="assembly-card">
+        <div>
+          <div style="font-family:var(--fm);font-size:10px;color:#6EE7B7;margin-bottom:3px">${escapeHtml(p.sub)}</div>
+          <div style="font-family:var(--fd);font-size:1.12rem;font-weight:700;color:#fff;margin-bottom:4px">${escapeHtml(p.name)}</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.4">${escapeHtml(p.addr)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=17/${p.lat}/${p.lng}" target="_blank" rel="noopener noreferrer" class="sec-link" style="font-size:10px;padding:4px 9px">
+            <i class="fa-solid fa-route"></i> Haritada Gör
+          </a>
+          <button type="button" class="sec-link" style="font-size:10px;padding:4px 9px;border-color:rgba(16,185,129,0.55);color:#6EE7B7" onclick="saveMyAssemblyPoint(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedSub}'), ${p.lat}, ${p.lng})">
+            <i class="fa-solid fa-bookmark"></i> Ev Alanım Yap
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function saveMyAssemblyPoint(name, detail, lat, lng) {
+  const payload = { name, detail, lat, lng };
+  if (privacyPrefs.functionalStorage) {
+    try { localStorage.setItem(SAVED_ASSEMBLY_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+  const wcAsm = document.getElementById('wcAssembly');
+  if (wcAsm) {
+    wcAsm.value = name;
+    renderEmergencyWalletCard();
+  }
+  renderSavedAssemblyBanner();
+  showToast(`“${name}” çevrimdışı ev toplanma alanınız olarak kaydedildi!`);
+}
+
+function renderSavedAssemblyBanner() {
+  const banner = document.getElementById('savedMyAssemblyBanner');
+  if (!banner || !privacyPrefs.functionalStorage) return;
+  try {
+    const raw = localStorage.getItem(SAVED_ASSEMBLY_STORAGE_KEY);
+    if (!raw) {
+      banner.style.display = 'none';
+      return;
+    }
+    const p = JSON.parse(raw);
+    banner.style.display = 'flex';
+    banner.innerHTML = `
+      <div>
+        <div style="font-family:var(--fm);font-size:10px;color:#6EE7B7">KAYITLI ÇEVRİMDIŞI AİLE TOPLANMA ALANINIZ</div>
+        <strong style="font-size:14.5px;color:#fff">${escapeHtml(p.name)}</strong>
+        <div style="font-size:12px;color:var(--text2)">${escapeHtml(p.detail)}</div>
+      </div>
+      <a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=17/${p.lat}/${p.lng}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="padding:7px 12px;font-size:12px">
+        <i class="fa-solid fa-diamond-turn-right"></i> Yol Tarifi
+      </a>
+    `;
+  } catch (e) {}
+}
+
+// ARAÇ 3: ÇEVRİMDIŞI ELEKTRONİK AFET DÜDÜĞÜ + MORS SOS IŞIK SİNYALİ + GPS KONUM MESAJI + PWA
+let whistleAudioCtx = null;
+let whistleOsc = null;
+let whistleGain = null;
+let whistleTimer = null;
+let activeWhistleMode = null;
+
+function stopRescueWhistle() {
+  if (whistleTimer) { clearTimeout(whistleTimer); whistleTimer = null; }
+  if (whistleOsc) { try { whistleOsc.stop(); } catch (e) {} whistleOsc = null; }
+  if (whistleAudioCtx) { try { whistleAudioCtx.close(); } catch (e) {} whistleAudioCtx = null; }
+  activeWhistleMode = null;
+  const badge = document.getElementById('whistleStatusBadge');
+  if (badge) badge.textContent = 'Durum: Kapalı • İnternetsiz çalışır (Telefon sesini açın)';
+}
+
+function toggleRescueWhistle(mode) {
+  if (activeWhistleMode === mode) {
+    stopRescueWhistle();
+    return;
+  }
+  stopRescueWhistle();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
+    showToast('Tarayıcınız ses üretecini desteklemiyor.');
+    return;
+  }
+  whistleAudioCtx = new AudioCtx();
+  whistleOsc = whistleAudioCtx.createOscillator();
+  whistleGain = whistleAudioCtx.createGain();
+  whistleOsc.type = 'sawtooth';
+  whistleOsc.frequency.setValueAtTime(3200, whistleAudioCtx.currentTime);
+  whistleGain.gain.setValueAtTime(mode === 'steady' ? 0.55 : 0, whistleAudioCtx.currentTime);
+  whistleOsc.connect(whistleGain);
+  whistleGain.connect(whistleAudioCtx.destination);
+  whistleOsc.start();
+  activeWhistleMode = mode;
+
+  const badge = document.getElementById('whistleStatusBadge');
+  if (mode === 'steady') {
+    if (badge) badge.textContent = 'AÇIK: 3.200 Hz Sürekli Kurtarma Düdüğü Çalıyor (Durdurmak için tekrar tıklayın)';
+    return;
+  }
+
+  if (badge) badge.textContent = 'AÇIK: Mors SOS (... --- ...) Ses Sinyali Gönderiliyor';
+  // SOS ritmi: 3 kısa (180ms), 3 uzun (520ms), 3 kısa (180ms)
+  const seq = [180, 140, 180, 140, 180, 360, 520, 140, 520, 140, 520, 360, 180, 140, 180, 140, 180, 1100];
+  let idx = 0;
+  const step = () => {
+    if (activeWhistleMode !== 'sos' || !whistleGain || !whistleAudioCtx) return;
+    const isToneOn = idx % 2 === 0;
+    whistleGain.gain.setValueAtTime(isToneOn ? 0.6 : 0, whistleAudioCtx.currentTime);
+    const dur = seq[idx];
+    idx = (idx + 1) % seq.length;
+    whistleTimer = setTimeout(step, dur);
+  };
+  step();
+}
+
+let morseBeaconActive = false;
+let morseBeaconTimer = null;
+
+function toggleMorseVisualBeacon() {
+  const overlay = document.getElementById('morseFullscreenBeacon');
+  if (!overlay) return;
+  if (morseBeaconActive) {
+    morseBeaconActive = false;
+    if (morseBeaconTimer) clearTimeout(morseBeaconTimer);
+    overlay.classList.remove('lit');
+    overlay.style.display = 'none';
+    return;
+  }
+
+  morseBeaconActive = true;
+  overlay.style.display = 'flex';
+  const seq = [180, 150, 180, 150, 180, 380, 520, 150, 520, 150, 520, 380, 180, 150, 180, 150, 180, 1100];
+  let idx = 0;
+  const step = () => {
+    if (!morseBeaconActive) return;
+    overlay.classList.toggle('lit', idx % 2 === 0);
+    const dur = seq[idx];
+    idx = (idx + 1) % seq.length;
+    morseBeaconTimer = setTimeout(step, dur);
+  };
+  step();
+}
+
+let activeTorchTrack = null;
+async function toggleMobileTorchIfAvailable() {
+  const badge = document.getElementById('morseStatusBadge');
+  if (activeTorchTrack) {
+    try { activeTorchTrack.stop(); } catch (e) {}
+    activeTorchTrack = null;
+    if (badge) badge.textContent = 'Telefon kamera flaşı kapatıldı.';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toggleMorseVisualBeacon();
+    showToast('Bu cihazda donanım flaş erişimi yok; tam ekran SOS ışığı başlatıldı.');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const track = stream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (caps.torch) {
+      await track.applyConstraints({ advanced: [{ torch: true }] });
+      activeTorchTrack = track;
+      if (badge) badge.textContent = 'Kamera flaşı AÇIK (Kapatmak için tekrar dokunun)';
+    } else {
+      track.stop();
+      toggleMorseVisualBeacon();
+      showToast('Arka flaş desteği bulunamadı; tam ekran SOS ışığı başlatıldı.');
+    }
+  } catch (e) {
+    toggleMorseVisualBeacon();
+    showToast('Kamera flaşına izin verilmedi; tam ekran SOS ışığı açıldı.');
+  }
+}
+
+function captureGpsEmergencyMessage() {
+  const box = document.getElementById('gpsMessageBox');
+  if (!navigator.geolocation) {
+    showToast('Cihaz konum servisi desteklenmiyor.');
+    return;
+  }
+  if (box) box.textContent = 'Uydu konumunuz alınıyor...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      const acc = Math.round(pos.coords.accuracy || 0);
+      const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
+      const smsBody = `ACİL YARDIM ÇAĞRISI! Güvende değilim / yardıma ihtiyacım var. GPS Konumum (${acc}m hassasiyet): ${lat}, ${lng} — Harita: ${mapUrl}`;
+      if (box) {
+        box.innerHTML = `
+          <div style="margin-bottom:6px">${escapeHtml(smsBody)}</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <a href="sms:?body=${encodeURIComponent(smsBody)}" class="sec-link" style="font-size:10px;padding:4px 9px">SMS Gönder</a>
+            <button type="button" class="sec-link" style="font-size:10px;padding:4px 9px" onclick="navigator.clipboard?.writeText('${escapeHtml(smsBody)}'); showToast('Acil konum mesajı kopyalandı!');">Kopyala</button>
+          </div>
+        `;
+      }
+    },
+    () => {
+      if (box) box.textContent = 'Konum alınamadı. Cihaz konum iznini açıp tekrar deneyin.';
+    },
+    { enableHighAccuracy: true, timeout: 9000 }
+  );
+}
+
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+});
+
+function triggerOfflinePwaInstall() {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    deferredPwaPrompt.userChoice.finally(() => { deferredPwaPrompt = null; });
+    return;
+  }
+  showToast('Tarayıcı menüsünden “Ana Ekrana Ekle” veya “Uygulamayı Yükle”yi seçerek TAGEP TV’yi internetsiz kurabilirsiniz.');
+}
+
+// ARAÇ 4A: İNTERNETSİZ ADIM ADIM CEP İLK YARDIM & AFET REHBERİ KARTLARI
+const OFFLINE_POCKET_GUIDES = [
+  {
+    icon: '<i class="fa-solid fa-house-crack" style="color:#F59E0B"></i>',
+    title: '1. Deprem Anı ve Güvenli Tahliye',
+    steps: [
+      'Asla merdivene, asansöre veya balkona koşmayın; sarsıntı bitene kadar sabitlenmemiş dolaplardan ve pencerelerden uzak durun.',
+      'Sağlam bir masa/koltuk/yatak yanında ÇÖK – KAPAN (baş-boyun ellerle korunarak) – TUTUN pozisyonu alın.',
+      'Sarsıntı durduğunda elektrik, su ve doğalgaz vanalarını kapatıp önceden hazırladığınız afet çantasını alarak merdivenlerden inin.',
+      'Binadan çıkınca asansör ve binalardan uzaklaşarak aile afet toplanma alanına geçin; telefonları yalnızca acil çağrı ve kısa SMS için kullanın.'
+    ]
+  },
+  {
+    icon: '<i class="fa-solid fa-lungs" style="color:#EF4444"></i>',
+    title: '2. Tam Tıkanıklık (Heimlich Manevrası)',
+    steps: [
+      'Kişi öksüremiyor, konuşamıyor, nefes alamıyor ve ellerini boğazına götürüyorsa tam solunum tıkanıklığı vardır.',
+      'Önce iki kürek kemiği arasına süpürür tarzda 5 kez sert sırt vurusu uygulayın.',
+      'Cisim çıkmazsa arkasına geçip gövdesini kavrayın; bir elinizi yumruk yapıp başparmak tarafını göbek deliği ile göğüs kemiği alt ucu arasına yerleştirin.',
+      'Diğer elinizle yumruğu kavrayıp içe ve yukarıya doğru 5 kez güçlü karına bası uygulaması (Heimlich Manevrası) yapın; cisim çıkana kadar 5 sırt / 5 karın döngüsünü sürdürün.'
+    ]
+  },
+  {
+    icon: '<i class="fa-solid fa-heart-pulse" style="color:#10B981"></i>',
+    title: '3. Temel Yaşam Desteği (30 : 2)',
+    steps: [
+      'Olay yeri güvenliğini sağlayıp omuzlara hafifçe dokunarak bilinç kontrolü yapın; bilinç yoksa çevreden 112’yi aramasını isteyin.',
+      'Baş-çene pozisyonu verip Bak-Dinle-Hisset yöntemiyle 10 saniye solunumu kontrol edin.',
+      'Solunum yoksa göğüs kemiğinin alt ve üst ucunun tam ortasına 2 el topuğuyla dakikada 100-120 hızda, göğsü 5 cm çöktürecek şekilde 30 göğüs basısı uygulayın.',
+      'Ardından burunu kapatıp ağzı kavrayarak 2 kurtarıcı soluk verin; ambulans gelene veya kişi nefes alana dek 30 bası / 2 soluk döngüsüne kesintisiz devam edin.'
+    ]
+  },
+  {
+    icon: '<i class="fa-solid fa-droplet" style="color:#F87171"></i>',
+    title: '4. Ciddi Kanama Durdurma & Turnike',
+    steps: [
+      'Varsa muayene eldiveni takın ve kanayan bölgeye temiz bir gazlı bez veya katlanmış bezle doğrudan ve kesintisiz kuvvetli bası uygulayın.',
+      'Kanla ıslanan ilk bezi asla kaldırmayın; pıhtılaşmayı bozmamak için üzerine yeni temiz bez ekleyip bandajla sarın.',
+      'Kırık şüphesi yoksa kanayan kolu veya bacağı kalp seviyesinin üzerine kaldırın ve hastayı şok pozisyonuna (ayaklar 30 cm yukarı) alın.',
+      'Yalnızca uzuv kopması veya doğrudan basıyla durdurulamayan fışkırır tarzda kol/bacak kanamalarında yara ile gövde arasına geniş bezle turnike uygulayıp saatini not edin.'
+    ]
+  },
+  {
+    icon: '<i class="fa-solid fa-fire-flame-curved" style="color:#FB923C"></i>',
+    title: '5. Yangın, Kızgın Yağ ve Gaz Kaçağı',
+    steps: [
+      'Mutfakta kızgın yağ (F sınıfı) tutuştuğunda ASLA su dökmeyin; ocağı kapatıp tencerenin kapağını veya yangın battaniyesini yandan kaydırarak oksijeni kesin.',
+      'Tüp (KKT veya CO₂) kullanırken rüzgârı arkanıza alın, 2-3 metre mesafeden pimi çekin ve alevin doğrudan dibine doğru süpürerek sıkın.',
+      'Doğalgaz veya LPG kokusu duyduğunuzda HİÇBİR elektrik düğmesine/zil/telefon anahtarına dokunmayın; ana vanayı kapatıp kapı-pencere açarak binayı terk edin.',
+      'Duman yoğunluğunda temiz hava zemine yakın olduğundan emekleyerek/eğilerek çıkışa ilerleyin ve asla asansör kullanmayın.'
+    ]
+  },
+  {
+    icon: '<i class="fa-solid fa-elevator" style="color:#38BDF8"></i>',
+    title: '6. Asansör & Metro/Tünel Acil Durumu',
+    steps: [
+      'Asansörde mahsur kaldığınızda kapıyı zorla açıp kabinden atlamaya çalışmayın; alarm/acil iletişim düğmesine basarak teknik ekibi bekleyin.',
+      'Deprem veya yangın alarmı çaldığında kesinlikle asansöre binmeyin; katta iseniz en yakın acil çıkış merdivenlerini kullanın.',
+      'Metro veya karayolu tünelinde duman çıktığında görevli anonslarına uyun, yanmayı beslememek ve temiz havaya ulaşmak için duman yönünün tersine alçalarak yürüyün.',
+      'Islak mendil veya bezle ağzınızı/burnunuzu kapatarak acil çıkış yeşil ışıklarını takip edin.'
+    ]
+  }
+];
+
+function renderOfflinePocketGuides() {
+  const grid = document.getElementById('offlinePocketGuidesGrid');
+  if (!grid || grid.childElementCount > 0) return;
+  grid.innerHTML = OFFLINE_POCKET_GUIDES.map(g => `
+    <article class="pocket-card">
+      <h3>${g.icon} <span>${escapeHtml(g.title)}</span></h3>
+      <ol>
+        ${g.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+      </ol>
+    </article>
+  `).join('');
+}
+
+// ARAÇ 4B: CÜZDAN TİPİ AİLE ACİL KİMLİK & KAN GRUBU KARTI (PNG / YAZDIR)
+function loadWalletCardInputs() {
+  if (!privacyPrefs.functionalStorage) return;
+  try {
+    const raw = localStorage.getItem(WALLET_CARD_STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.name && document.getElementById('wcName')) document.getElementById('wcName').value = d.name;
+      if (d.blood && document.getElementById('wcBlood')) document.getElementById('wcBlood').value = d.blood;
+      if (d.phone1 && document.getElementById('wcPrimaryPhone')) document.getElementById('wcPrimaryPhone').value = d.phone1;
+      if (d.phone2 && document.getElementById('wcOutCityPhone')) document.getElementById('wcOutCityPhone').value = d.phone2;
+      if (d.assembly && document.getElementById('wcAssembly')) document.getElementById('wcAssembly').value = d.assembly;
+      if (d.medical && document.getElementById('wcMedicalNote')) document.getElementById('wcMedicalNote').value = d.medical;
+    } else {
+      const savedAsm = localStorage.getItem(SAVED_ASSEMBLY_STORAGE_KEY);
+      if (savedAsm && document.getElementById('wcAssembly') && !document.getElementById('wcAssembly').value) {
+        document.getElementById('wcAssembly').value = JSON.parse(savedAsm).name || '';
+      }
+    }
+  } catch (e) {}
+}
+
+function renderEmergencyWalletCard() {
+  const canvas = document.getElementById('emergencyWalletCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const data = {
+    name: document.getElementById('wcName')?.value.trim() || 'Ad Soyad Giriniz',
+    blood: document.getElementById('wcBlood')?.value || '0 Rh (+)',
+    phone1: document.getElementById('wcPrimaryPhone')?.value.trim() || 'Belirtilmedi',
+    phone2: document.getElementById('wcOutCityPhone')?.value.trim() || 'Belirtilmedi',
+    assembly: document.getElementById('wcAssembly')?.value.trim() || 'e-Devlet / Mahalle Toplanma Alanı',
+    medical: document.getElementById('wcMedicalNote')?.value.trim() || 'Bilinen Alerji / Kronik Hastalık Yok'
+  };
+
+  if (privacyPrefs.functionalStorage) {
+    try { localStorage.setItem(WALLET_CARD_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  // Arka plan koyu lacivert degrade
+  const grad = ctx.createLinearGradient(0, 0, 856, 540);
+  grad.addColorStop(0, '#021329');
+  grad.addColorStop(0.55, '#03254A');
+  grad.addColorStop(1, '#05356B');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 856, 540);
+
+  // Üst şerit
+  ctx.fillStyle = '#0074C8';
+  ctx.fillRect(0, 0, 856, 94);
+  ctx.fillStyle = '#F59E0B';
+  ctx.fillRect(0, 94, 856, 6);
+
+  // Hilal amblemi (sağ üst)
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.arc(792, 48, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#E11D48';
+  ctx.beginPath();
+  ctx.arc(790, 48, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.arc(798, 48, 13.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Başlık
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 31px sans-serif';
+  ctx.fillText('TAGEP • ACİL DURUM & KİMLİK KARTI', 32, 46);
+  ctx.fillStyle = '#CBE4F5';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('Türkiye Afet Gönüllüleri Eğitim Platformu  |  TEK ACİL ÇAĞRI: 112', 32, 76);
+
+  // Kan grubu rozeti
+  ctx.fillStyle = '#DC2626';
+  ctx.fillRect(620, 128, 204, 82);
+  ctx.strokeStyle = '#FCA5A5';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(620, 128, 204, 82);
+  ctx.fillStyle = '#FEE2E2';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('KAN GRUBU', 672, 154);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(data.blood, 658, 196);
+
+  // Ad Soyad
+  ctx.fillStyle = '#75A7CA';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText('KİMLİK SAHİBİ', 32, 146);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(data.name.slice(0, 28), 32, 188);
+
+  // Detay satırları
+  const drawRow = (y, label, val, valCol = '#F8FAFC') => {
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(label, 32, y);
+    ctx.fillStyle = valCol;
+    ctx.font = '600 22px sans-serif';
+    ctx.fillText(String(val).slice(0, 52), 32, y + 29);
+  };
+
+  drawRow(248, '1. ACİL YAKIN TELEFONU:', data.phone1);
+  drawRow(322, 'ŞEHİR DIŞI ORTAK İRTİBAT:', data.phone2);
+  drawRow(396, 'AİLE AFET TOPLANMA ALANI:', data.assembly, '#6EE7B7');
+  drawRow(470, 'ALERJİ / KRONİK HASTALIK / İLAÇ:', data.medical, '#FDE68A');
+}
+
+function downloadEmergencyWalletCardPng() {
+  renderEmergencyWalletCard();
+  const canvas = document.getElementById('emergencyWalletCanvas');
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = 'tagep-acil-durum-karti.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('Cüzdan tipi acil durum kartınız PNG olarak indirildi!');
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadPrivacyPreferences();
   TAGEP_AD_SHIELD.init();
   loadKitMetaState();
+  loadWalletCardInputs();
   renderHomeShelves();
   renderSeriesCoverflow();
   renderScheduleTimeline();
   renderEmergencyKitChecklist();
   renderReadinessQuiz();
+  renderOfflinePocketGuides();
+  renderEmergencyWalletCard();
   selectLegalDocument('kvkk');
   initCoverflowTouchSwipe();
 

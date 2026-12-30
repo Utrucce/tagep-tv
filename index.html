@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261231f">
+  <link rel="stylesheet" href="styles.css?v=20261231g">
 </head>
 <body>
   <!-- HİLALLİ AFET VE İLK YARDIM ÇANTASI ÖZEL VEKTÖR SİMGESİ (+ YERİNE HİLAL) -->
@@ -935,7 +935,7 @@
       <!-- ÜST ARENA BAŞLIĞI VE CANLI İSTATİSTİK -->
       <div class="quiz-hero-banner">
         <div style="flex:1;min-width:250px">
-          <div class="cp-eyebrow">✦ TÜM KONULAR • CANLI AÇIK VERİ SORULARI • SERTİFİKA SINAVI</div>
+          <div class="cp-eyebrow">✦ TÜM KONULAR • CANLI AÇIK VERİ SORULARI • ROZET SINAVI</div>
           <h1 class="cp-h1" style="margin-bottom:6px">TAGEP BÜYÜK AFET &amp; İLK YARDIM BİLGİ YARIŞMASI</h1>
           <p style="font-size:14px;color:var(--text2);line-height:1.6;max-width:760px">
             Deprem bilincinden ilk yardıma, yangın söndürmeden KBRN, metro-tünel, afet çantası ve <strong>Kandilli/AFAD canlı açık verilerinden</strong> üretilen anlık sorulara kadar tüm konularda kendinizi sınayın.
@@ -999,8 +999,8 @@
                 <div class="qm-desc">3 yanlış yapana kadar tüm havuzdan sorular akmaya devam eder!</div>
               </button>
               <button type="button" class="quiz-mode-btn" data-qmode="exam" onclick="selectQuizMode('exam')">
-                <div class="qm-head"><i class="fa-solid fa-award" style="color:#10B981"></i> Sertifika Sınavı (20 Soru)</div>
-                <div class="qm-desc">20 kapsamlı soru sonunda %70+ başarıya özel TAGEP Başarı Belgesi!</div>
+                <div class="qm-head"><i class="fa-solid fa-medal" style="color:#10B981"></i> Rozet Sınavı (20 Soru)</div>
+                <div class="qm-desc">20 kapsamlı soru sonunda başarınıza özel TAGEP Dijital Gönüllü Rozeti!</div>
               </button>
             </div>
 
@@ -1103,7 +1103,7 @@
         </div>
       </div>
 
-      <!-- GÖRÜNÜM 3: SONUÇ EKRANI & SERTİFİKA OLUŞTURUCU -->
+      <!-- GÖRÜNÜM 3: SONUÇ EKRANI & ROZET OLUŞTURUCU -->
       <div id="quizResultView" style="display:none">
         <div class="cp-card" style="padding:1.6rem">
           <div style="text-align:center;max-width:700px;margin:0 auto 1.4rem">
@@ -1126,24 +1126,24 @@
             </button>
           </div>
 
-          <!-- TAGEP BİLİNÇLİ AFET GÖNÜLLÜSÜ BAŞARI BELGESİ (PNG İNDİR) -->
+          <!-- TAGEP DİJİTAL GÖNÜLLÜ ROZETİ (PNG İNDİR) -->
           <div class="wallet-builder-grid" style="border-top:1px solid var(--border);padding-top:1.4rem">
             <div>
-              <div class="cp-eyebrow" style="margin-bottom:3px">✦ KİŞİSELLEŞTİRİLMİŞ GÖNÜLLÜ BELGESİ</div>
-              <h3 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">TAGEP BAŞARI KARTINIZI İNDİRİN</h3>
+              <div class="cp-eyebrow" style="margin-bottom:3px">✦ KİŞİSELLEŞTİRİLMİŞ GÖNÜLLÜ ROZETİ</div>
+              <h3 style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:6px">TAGEP DİJİTAL ROZETİNİZİ İNDİRİN</h3>
               <p style="font-size:13px;color:var(--text2);margin-bottom:12px">
-                Adınızı yazarak bu yarışmadan kazandığınız rütbe ve puanla kendi <strong>TAGEP Bilgi Yarışması Başarı Kartınızı</strong> görsel (PNG) olarak indirip paylaşabilirsiniz.
+                Adınızı yazarak kazandığınız seviye (<strong>Bronz / Gümüş / Altın / Platin</strong>) ve puanla kendi <strong>TAGEP Gönüllü Rozetinizi</strong> PNG olarak indirip profilinizde veya WhatsApp’ta paylaşabilirsiniz.
               </p>
               <div class="cp-field">
-                <label for="qrCertNameInput">Belgede Görünecek Adınız ve Soyadınız</label>
+                <label for="qrCertNameInput">Rozet Üzerinde Görünecek Adınız</label>
                 <input type="text" id="qrCertNameInput" placeholder="Örn: Zeynep Demir" oninput="renderQuizCertificateCanvas()">
               </div>
               <button type="button" class="btn-primary" onclick="downloadQuizCertificatePng()">
-                <i class="fa-solid fa-award"></i> Başarı Kartını İndir (PNG)
+                <i class="fa-solid fa-medal"></i> Rozeti İndir (PNG)
               </button>
             </div>
-            <div>
-              <canvas id="quizCertificateCanvas" width="900" height="560" style="width:100%;max-width:460px;border-radius:14px;border:1.5px solid var(--border2);box-shadow:0 16px 40px rgba(0,0,0,0.7);display:block"></canvas>
+            <div style="display:flex;justify-content:center">
+              <canvas id="quizCertificateCanvas" width="640" height="640" style="width:100%;max-width:340px;border-radius:20px;border:1.5px solid var(--border2);box-shadow:0 16px 40px rgba(0,0,0,0.7);display:block"></canvas>
             </div>
           </div>
         </div>
@@ -1524,6 +1524,6 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=20261231f"></script>
+  <script src="app.js?v=20261231g"></script>
 </body>
 </html>

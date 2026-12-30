@@ -3700,7 +3700,7 @@ function finishQuizSession() {
   const totalAnswered = Math.min(st.questions.length, st.index + (st.answered ? 1 : 0));
   const accPct = totalAnswered > 0 ? Math.round((st.correctCount / totalAnswered) * 100) : 0;
 
-  const modeLabels = { marathon: 'Hızlı Maraton', learning: 'Klasik Eğitim', survival: 'Hayatta Kalma', exam: 'Sertifika Sınavı' };
+  const modeLabels = { marathon: 'Hızlı Maraton', learning: 'Klasik Eğitim', survival: 'Hayatta Kalma', exam: 'Rozet Sınavı' };
   const catMeta = QUIZ_CATEGORIES_META.find(c => c.id === quizSelectedCat);
   saveQuizRecord(st.score, accPct, modeLabels[quizSelectedMode] || 'Maraton', catMeta ? catMeta.label : 'Karma');
 
@@ -3730,6 +3730,13 @@ function finishQuizSession() {
   renderQuizCertificateCanvas(st.score, accPct, earnedRank);
 }
 
+function computeBadgeTier(acc, score) {
+  if (acc >= 85 && score >= 1500) return { label: 'PLATİN ROZET', rim: '#38BDF8', glow: '#7DD3FC', ribbon: '#0284C7' };
+  if (acc >= 70) return { label: 'ALTIN ROZET', rim: '#F59E0B', glow: '#FDE68A', ribbon: '#B45309' };
+  if (acc >= 50) return { label: 'GÜMÜŞ ROZET', rim: '#CBD5E1', glow: '#F8FAFC', ribbon: '#475569' };
+  return { label: 'BRONZ ROZET', rim: '#D97706', glow: '#FDBA74', ribbon: '#7C2D12' };
+}
+
 function renderQuizCertificateCanvas(scoreArg, accArg, rankArg) {
   const canvas = document.getElementById('quizCertificateCanvas');
   if (!canvas) return;
@@ -3741,65 +3748,100 @@ function renderQuizCertificateCanvas(scoreArg, accArg, rankArg) {
   const totalAns = Math.max(1, Math.min(st.questions.length, st.index + 1));
   const acc = typeof accArg === 'number' ? accArg : Math.round((st.correctCount / totalAns) * 100);
   const rank = rankArg || computeVolunteerRank(Math.max(score, readQuizRecords().bestScore));
-  const name = document.getElementById('qrCertNameInput')?.value.trim() || 'TAGEP AFET GÖNÜLLÜSÜ';
+  const name = document.getElementById('qrCertNameInput')?.value.trim() || 'TAGEP GÖNÜLLÜSÜ';
+  const tier = computeBadgeTier(acc, score);
 
-  const grad = ctx.createLinearGradient(0, 0, 900, 560);
-  grad.addColorStop(0, '#021329');
-  grad.addColorStop(0.5, '#03254A');
-  grad.addColorStop(1, '#063C75');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 900, 560);
+  // Koyu lacivert rozet vitrin arka planı
+  const bg = ctx.createRadialGradient(320, 290, 40, 320, 320, 360);
+  bg.addColorStop(0, '#073A73');
+  bg.addColorStop(0.6, '#032042');
+  bg.addColorStop(1, '#020E1E');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 640, 640);
 
-  // Altın çerçeve
-  ctx.strokeStyle = '#F59E0B';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(20, 20, 860, 520);
-  ctx.strokeStyle = 'rgba(203, 228, 245, 0.35)';
+  // Alt rozet kurdeleleri (V-şekilli iki şerit)
+  ctx.fillStyle = tier.ribbon;
+  ctx.beginPath();
+  ctx.moveTo(220, 420); ctx.lineTo(155, 595); ctx.lineTo(225, 560); ctx.lineTo(285, 600); ctx.lineTo(300, 435);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(420, 420); ctx.lineTo(485, 595); ctx.lineTo(415, 560); ctx.lineTo(355, 600); ctx.lineTo(340, 435);
+  ctx.closePath(); ctx.fill();
+
+  // Dış tırtıklı madalya yıldız halkası (24 diş)
+  const cx = 320, cy = 275;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = tier.rim;
+  ctx.beginPath();
+  for (let i = 0; i < 48; i++) {
+    const r = i % 2 === 0 ? 218 : 200;
+    const ang = (i * Math.PI) / 24;
+    const x = Math.cos(ang) * r;
+    const y = Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // İç koyu madalyon
+  const medalGrad = ctx.createLinearGradient(-170, -170, 170, 170);
+  medalGrad.addColorStop(0, '#043063');
+  medalGrad.addColorStop(1, '#021329');
+  ctx.fillStyle = medalGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 184, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = tier.glow;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // İç ince halka
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(32, 32, 836, 496);
-
-  // Hilal Rozeti
-  ctx.fillStyle = '#F8FAFC';
   ctx.beginPath();
-  ctx.arc(800, 92, 34, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(0, 0, 166, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Üst Hilal Arması
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath(); ctx.arc(0, -112, 26, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#E11D48';
-  ctx.beginPath();
-  ctx.arc(797, 92, 21, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(-3, -112, 16, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#F8FAFC';
-  ctx.beginPath();
-  ctx.arc(807, 92, 16.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(5, -112, 12.5, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('TAGEP • TÜRKİYE AFET GÖNÜLLÜLERİ EĞİTİM PLATFORMU', 56, 78);
+  // Yazılar
+  ctx.textAlign = 'center';
+  ctx.fillStyle = tier.glow;
+  ctx.font = 'bold 21px sans-serif';
+  ctx.fillText('TAGEP GÖNÜLLÜ ROZETİ', 0, -56);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 36px sans-serif';
-  ctx.fillText('AFET BİLİNCİ BAŞARI BELGESİ', 56, 128);
-
-  ctx.fillStyle = '#A6C8E2';
-  ctx.font = '600 18px sans-serif';
-  ctx.fillText('Sayın', 56, 195);
-
-  ctx.fillStyle = '#FCD34D';
-  ctx.font = 'bold 40px sans-serif';
-  ctx.fillText(name.slice(0, 28), 56, 245);
-
-  ctx.fillStyle = '#E2E8F0';
-  ctx.font = '500 20px sans-serif';
-  ctx.fillText('TAGEP Afet, İlk Yardım ve Yangın Güvenliği Bilgi Yarışmasını', 56, 305);
-  ctx.fillText(`%${acc} doğruluk oranı ve ${score} puan ile tamamlayarak`, 56, 338);
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(name.slice(0, 22).toUpperCase(), 0, -12);
 
   ctx.fillStyle = '#6EE7B7';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillText(`“${rank}” unvanını kazanmıştır.`, 56, 388);
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(rank.toUpperCase(), 0, 28);
 
+  // Merkez şerit bannerı
+  ctx.fillStyle = tier.rim;
+  ctx.fillRect(-138, 52, 276, 44);
+  ctx.fillStyle = '#021329';
+  ctx.font = 'bold 23px sans-serif';
+  ctx.fillText(`${tier.label} • %${acc}`, 0, 82);
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(`${score} PUAN`, 0, 128);
+  ctx.restore();
+
+  // Alt bilgi
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#75A7CA';
-  ctx.font = '500 15px sans-serif';
-  ctx.fillText(`Tarih: ${new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })}  •  Kaynak: @ismetmacit7776 Eğitim Arşivi`, 56, 488);
+  ctx.font = '600 15px sans-serif';
+  ctx.fillText(`Türkiye Afet Gönüllüleri Eğitim Platformu • ${new Date().toLocaleDateString('tr-TR')}`, 320, 622);
 }
 
 function downloadQuizCertificatePng() {
@@ -3807,10 +3849,10 @@ function downloadQuizCertificatePng() {
   const canvas = document.getElementById('quizCertificateCanvas');
   if (!canvas) return;
   const link = document.createElement('a');
-  link.download = 'tagep-bilgi-yarismasi-basari-belgesi.png';
+  link.download = 'tagep-gonullu-rozeti.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
-  showToast('TAGEP Başarı Belgeniz PNG olarak indirildi!');
+  showToast('TAGEP Gönüllü Rozetiniz PNG olarak indirildi!');
 }
 
 window.addEventListener('keydown', (e) => {
